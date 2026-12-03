@@ -54,6 +54,9 @@ abstract final class AppColors {
   static const Color onAccent = Color(0xFFFFFFFF); // Putih di atas Kuning Tua
   static const Color instrumentInk = Color(0xFF5C4400);
   static const Color trackInactive = Color(0xFFFFF6D6);
+  static const Color bananaIllustrationBrown = Color(
+    0xFF7A4B2A,
+  ); // Cokelat kulit pisang matang lanjut/busuk untuk ilustrasi 3 pisang
 
   // Backward compatibility aliases
   static const Color primarySeed = lPrimary;

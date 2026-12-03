@@ -152,10 +152,10 @@ class _HomeHeroScanCardState extends State<HomeHeroScanCard>
                   IgnorePointer(
                     child: _FloatingBananasCluster(
                       animation: _floatController,
-                      isDark: isDark,
                       strokeColor: isDark ? primaryYellow : AppColors.lText,
-                      cocoaColor: harvest.accent,
-                      primaryYellow: primaryYellow,
+                      yellowFill: harvest.ripe,
+                      greenFill: harvest.unripe,
+                      brownFill: AppColors.bananaIllustrationBrown,
                     ),
                   ),
                 ],
@@ -259,24 +259,20 @@ class _HomeHeroScanCardState extends State<HomeHeroScanCard>
 class _FloatingBananasCluster extends StatelessWidget {
   const _FloatingBananasCluster({
     required this.animation,
-    required this.isDark,
     required this.strokeColor,
-    required this.cocoaColor,
-    required this.primaryYellow,
+    required this.yellowFill,
+    required this.greenFill,
+    required this.brownFill,
   });
 
   final Animation<double> animation;
-  final bool isDark;
   final Color strokeColor;
-  final Color cocoaColor;
-  final Color primaryYellow;
+  final Color yellowFill;
+  final Color greenFill;
+  final Color brownFill;
 
   @override
   Widget build(BuildContext context) {
-    final mainFill = isDark ? primaryYellow : AppColors.lSurface;
-    final secondaryFill = isDark ? AppColors.dText : AppColors.lPrimarySoft;
-    final accentFill = isDark ? AppColors.dPrimarySoft : cocoaColor;
-
     return RepaintBoundary(
       child: SizedBox(
         width: 98,
@@ -306,7 +302,7 @@ class _FloatingBananasCluster extends StatelessWidget {
                     child: CustomPaint(
                       size: const Size.square(36),
                       painter: _OutlinedBananaPainter(
-                        fillColor: accentFill,
+                        fillColor: brownFill,
                         strokeColor: strokeColor,
                         strokeWidth: 2.0,
                       ),
@@ -321,7 +317,7 @@ class _FloatingBananasCluster extends StatelessWidget {
                     child: CustomPaint(
                       size: const Size.square(44),
                       painter: _OutlinedBananaPainter(
-                        fillColor: secondaryFill,
+                        fillColor: greenFill,
                         strokeColor: strokeColor,
                         strokeWidth: 2.1,
                       ),
@@ -336,7 +332,7 @@ class _FloatingBananasCluster extends StatelessWidget {
                     child: CustomPaint(
                       size: const Size.square(56),
                       painter: _OutlinedBananaPainter(
-                        fillColor: mainFill,
+                        fillColor: yellowFill,
                         strokeColor: strokeColor,
                         strokeWidth: 2.3,
                       ),
