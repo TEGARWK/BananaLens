@@ -34,12 +34,13 @@ class HomeQuickStatsRow extends StatelessWidget {
         .length;
     final unripeCount = items.where((e) => e.ripenessLabel == 'unripe').length;
 
-    final charcoalBg = isDark ? theme.colorScheme.surface : harvest.accent;
-    final charcoalFg = isDark ? theme.colorScheme.onSurface : harvest.onAccent;
-    final charcoalDivider = charcoalFg.withValues(alpha: 0.18);
-    final unripeBg = isDark ? harvest.primarySoft : theme.colorScheme.surface;
-    final unripeFg = theme.colorScheme.onSurface;
-    final yellowBg = theme.colorScheme.primary;
+    final cardBg = theme.colorScheme.surface;
+    final ink = theme.colorScheme.onSurface;
+    final accent = isDark ? theme.colorScheme.primary : harvest.accent;
+    final highlightBg = isDark
+        ? harvest.primarySoft
+        : theme.colorScheme.primary.withValues(alpha: 0.24);
+    final dividerColor = harvest.border;
 
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
@@ -61,12 +62,12 @@ class HomeQuickStatsRow extends StatelessWidget {
               decoration: BoxDecoration(
                 color: harvest.primarySoft,
                 borderRadius: BorderRadius.circular(AppDimens.rPill),
-                border: Border.all(color: harvest.border),
+                border: Border.all(color: accent.withValues(alpha: 0.35)),
               ),
               child: Text(
                 'Sepanjang waktu',
                 style: theme.textTheme.labelSmall?.copyWith(
-                  color: harvest.muted,
+                  color: accent,
                   fontSize: 10.5,
                   fontWeight: FontWeight.w700,
                 ),
@@ -77,65 +78,55 @@ class HomeQuickStatsRow extends StatelessWidget {
         const SizedBox(height: AppDimens.s8),
         Container(
           decoration: BoxDecoration(
+            color: cardBg,
             borderRadius: BorderRadius.circular(AppDimens.rCard),
-            border: Border.all(color: harvest.border, width: 1),
+            border: Border.all(color: accent.withValues(alpha: 0.28), width: 1),
           ),
           clipBehavior: Clip.antiAlias,
           child: IntrinsicHeight(
             child: Row(
               crossAxisAlignment: CrossAxisAlignment.stretch,
               children: [
-                // Left joined Soft Charcoal block (Total Pindai | Siap Santap)
+                // 1. Total Pindai — Putih bersih (60%)
                 Expanded(
-                  flex: 2,
                   child: Material(
-                    color: charcoalBg,
-                    child: Row(
-                      children: [
-                        Expanded(
-                          child: _MetricCell(
-                            value: '$totalScan',
-                            label: 'Total Pindai',
-                            valueColor: isDark ? yellowBg : charcoalFg,
-                            labelColor: charcoalFg.withValues(alpha: 0.8),
-                            theme: theme,
-                            onTap: onStatTap == null
-                                ? null
-                                : () => onStatTap!('all'),
-                          ),
-                        ),
-                        VerticalDivider(
-                          width: 1,
-                          thickness: 1,
-                          indent: 10,
-                          endIndent: 10,
-                          color: charcoalDivider,
-                        ),
-                        Expanded(
-                          child: _MetricCell(
-                            value: '$readyCount',
-                            label: 'Siap Santap',
-                            valueColor: yellowBg,
-                            labelColor: charcoalFg.withValues(alpha: 0.8),
-                            theme: theme,
-                            onTap: onStatTap == null
-                                ? null
-                                : () => onStatTap!('ripe'),
-                          ),
-                        ),
-                      ],
+                    color: cardBg,
+                    child: _MetricCell(
+                      value: '$totalScan',
+                      label: 'Total Pindai',
+                      valueColor: ink,
+                      labelColor: harvest.muted,
+                      theme: theme,
+                      onTap: onStatTap == null ? null : () => onStatTap!('all'),
                     ),
                   ),
                 ),
-                // Right joined Crisp White / Soft Charcoal block (Mentah)
+                VerticalDivider(width: 1, thickness: 1, color: dividerColor),
+                // 2. Siap Santap — Sorotan Kuning lembut (30%) + angka Kuning Tua (10%)
                 Expanded(
-                  flex: 1,
                   child: Material(
-                    color: unripeBg,
+                    color: highlightBg,
+                    child: _MetricCell(
+                      value: '$readyCount',
+                      label: 'Siap Santap',
+                      valueColor: accent,
+                      labelColor: ink,
+                      theme: theme,
+                      onTap: onStatTap == null
+                          ? null
+                          : () => onStatTap!('ripe'),
+                    ),
+                  ),
+                ),
+                VerticalDivider(width: 1, thickness: 1, color: dividerColor),
+                // 3. Mentah — Putih bersih (60%)
+                Expanded(
+                  child: Material(
+                    color: cardBg,
                     child: _MetricCell(
                       value: '$unripeCount',
                       label: 'Mentah',
-                      valueColor: unripeFg,
+                      valueColor: ink,
                       labelColor: harvest.muted,
                       theme: theme,
                       onTap: onStatTap == null

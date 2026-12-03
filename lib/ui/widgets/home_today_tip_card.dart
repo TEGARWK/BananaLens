@@ -1,5 +1,4 @@
 import 'package:flutter/material.dart';
-import '../../core/theme/app_colors.dart';
 import '../../core/theme/app_dimens.dart';
 import '../../core/theme/harvest_colors.dart';
 import 'fruit_vector_icon.dart';
@@ -207,25 +206,26 @@ class HomeTodayTipCard extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
+    final harvest = context.harvest;
     final isDark = theme.brightness == Brightness.dark;
     final yellow = theme.colorScheme.primary;
     final onYellow = theme.colorScheme.onPrimary;
-    final darkBlockBg = isDark
-        ? theme.colorScheme.surface
-        : AppColors.lSurfaceDark;
-    const creamText = AppColors.lBackground;
+    final cardBg = theme.colorScheme.surface;
+    final ink = theme.colorScheme.onSurface;
+    final accentGold = isDark ? yellow : harvest.accent;
 
     final dayIndex = DateTime.now().weekday % tipsList.length;
     final tip = tipsList[dayIndex];
 
     return Container(
       decoration: BoxDecoration(
-        color: darkBlockBg,
+        color: cardBg,
         borderRadius: BorderRadius.circular(AppDimens.rHero),
+        border: Border.all(color: accentGold.withValues(alpha: 0.3), width: 1),
       ),
       child: CustomPaint(
         foregroundPainter: ScannerCornerPainter(
-          color: yellow.withValues(alpha: 0.8),
+          color: accentGold.withValues(alpha: 0.85),
           bracketLength: 14,
           strokeWidth: 1.8,
           inset: 7,
@@ -264,15 +264,18 @@ class HomeTodayTipCard extends StatelessWidget {
                             vertical: 2,
                           ),
                           decoration: BoxDecoration(
-                            color: yellow.withValues(alpha: 0.18),
+                            color: harvest.primarySoft,
                             borderRadius: BorderRadius.circular(
                               AppDimens.rSharp,
+                            ),
+                            border: Border.all(
+                              color: accentGold.withValues(alpha: 0.4),
                             ),
                           ),
                           child: Text(
                             tip.category.toUpperCase(),
                             style: theme.textTheme.labelSmall?.copyWith(
-                              color: yellow,
+                              color: accentGold,
                               fontSize: 9.5,
                               fontWeight: FontWeight.w800,
                               letterSpacing: 0.6,
@@ -283,7 +286,7 @@ class HomeTodayTipCard extends StatelessWidget {
                         Text(
                           'Tips Hari Ini: ${tip.title}',
                           style: theme.textTheme.titleSmall?.copyWith(
-                            color: creamText,
+                            color: ink,
                             fontWeight: FontWeight.w800,
                           ),
                         ),
@@ -293,7 +296,7 @@ class HomeTodayTipCard extends StatelessWidget {
                           maxLines: 3,
                           overflow: TextOverflow.ellipsis,
                           style: theme.textTheme.bodySmall?.copyWith(
-                            color: creamText.withValues(alpha: 0.78),
+                            color: harvest.muted,
                             height: 1.4,
                           ),
                         ),

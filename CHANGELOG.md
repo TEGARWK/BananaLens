@@ -5,6 +5,15 @@
 
 ---
 
+## Kamis, 3 Desember 2026
+
+### Pembaruan Palet Inti Putih & Kuning Tua (`AppColors` & Splash Android) + Proporsi 60-30-10 Beranda
+- **Palet Putih & Kuning (`lib/core/theme/app_colors.dart`, `test/theme_test.dart`):** Mengganti seluruh warna cokelat pada tema inti aplikasi dengan palet Putih & Kuning Tua — latar & kartu Putih (`#FFFFFF`), latar kedua Krem Muda (`#FFF6D6`), tombol & sorotan Kuning (`#FFD23F`), aksen & ikon Kuning Tua (`#B8860B`), teks kontras tinggi Kuning Tua Pekat (`#5C4400`), serta mode gelap bernuansa *Deep Antique Gold* (`#1A1608` / `#26200C` / `#332B10` dengan teks `#FFF6D6`), sambil mempertahankan warna status kematangan pisang (`Mentah`, `Matang`, `Matang Banget`, `Busuk`).
+- **Proporsi 60-30-10 Halaman Beranda & Navigasi (`home_screen.dart`, `home_hero_scan_card.dart`, `home_quick_stats_row.dart`, `home_today_tip_card.dart`, `main_scaffold_with_nav.dart`):** Menerapkan **60% Putih** pada latar dan seluruh kartu konten (`Hero`, `Ringkasan Pindai`, `Riwayat`, `Resep`, `Tips Hari Ini`), **30% Kuning** (`#FFD23F`) pada header beranda, tombol utama (`Scan Pisang`), sorotan statistik (`Siap Santap`), dan tombol aksi tips, serta **10% Kuning Tua** (`#B8860B`) pada ikon, menu aktif bottom navigation, chip/label, dan garis aksen (*scanner brackets* & border).
+- **Splash Screen Native (`android/app/src/main/res/values*/colors.xml`):** Menyelaraskan warna latar splash Android (`splash_background`) ke `#FFD23F`.
+
+---
+
 ## Kamis, 26 November 2026
 
 ### Perapian Struktur File & Folder Proyek

@@ -2,7 +2,6 @@ import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
 
 import '../../core/constants/app_strings.dart';
-import '../../core/theme/app_colors.dart';
 import '../../core/theme/app_dimens.dart';
 import '../../core/theme/harvest_colors.dart';
 
@@ -32,12 +31,9 @@ class MainScaffoldWithNav extends StatelessWidget {
     final isKeyboardOpen = MediaQuery.of(context).viewInsets.bottom > 0;
     final isScanActive = currentIndex == 2;
 
-    final scanBg = isScanActive
-        ? (isDark ? theme.colorScheme.primary : AppColors.lSurfaceDark)
-        : theme.colorScheme.primary;
-    final scanFg = isScanActive
-        ? (isDark ? theme.colorScheme.onPrimary : AppColors.lPrimary)
-        : theme.colorScheme.onPrimary;
+    final scanBg = theme.colorScheme.primary;
+    final scanFg = theme.colorScheme.onPrimary;
+    final activeRingColor = isDark ? theme.colorScheme.primary : harvest.accent;
 
     return Scaffold(
       resizeToAvoidBottomInset: false,
@@ -89,8 +85,8 @@ class MainScaffoldWithNav extends StatelessWidget {
                               shape: BoxShape.circle,
                               border: isScanActive
                                   ? Border.all(
-                                      color: theme.colorScheme.primary,
-                                      width: 2,
+                                      color: activeRingColor,
+                                      width: 2.2,
                                     )
                                   : null,
                             ),
@@ -158,8 +154,10 @@ class _NavTabItem extends StatelessWidget {
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
     final harvest = context.harvest;
-    final ink = theme.colorScheme.onSurface;
-    final color = isSelected ? ink : harvest.muted;
+    final activeColor = theme.brightness == Brightness.dark
+        ? theme.colorScheme.primary
+        : harvest.accent;
+    final color = isSelected ? activeColor : harvest.muted;
 
     return InkWell(
       onTap: onTap,
@@ -173,7 +171,9 @@ class _NavTabItem extends StatelessWidget {
             duration: const Duration(milliseconds: 180),
             padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 4),
             decoration: BoxDecoration(
-              color: isSelected ? harvest.primarySoft : Colors.transparent,
+              color: isSelected
+                  ? theme.colorScheme.primary.withValues(alpha: 0.24)
+                  : Colors.transparent,
               borderRadius: BorderRadius.circular(AppDimens.rButton),
             ),
             child: Icon(isSelected ? activeIcon : icon, color: color, size: 20),

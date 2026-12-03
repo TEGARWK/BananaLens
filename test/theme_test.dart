@@ -14,7 +14,7 @@ void main() {
 
   group('AppTheme & Tokens', () {
     test(
-      'lightTheme follows 60-30-10 Banana White, Yellow/Cocoa, & Leaf Green',
+      'lightTheme follows 60-30-10 Putih, Kuning (#FFD23F), Kuning Tua (#B8860B), & Leaf Green',
       () {
         final theme = AppTheme.lightTheme;
         expect(theme.useMaterial3, isTrue);
@@ -24,7 +24,7 @@ void main() {
 
         final harvest = theme.extension<HarvestColors>();
         expect(harvest, isNotNull);
-        expect(harvest!.accent, equals(const Color(0xFF3B2417)));
+        expect(harvest!.accent, equals(AppColors.lAccent));
         expect(harvest.unripe, equals(const Color(0xFF2F7D46)));
         expect(harvest.ripe, equals(const Color(0xFFFFC914)));
         expect(harvest.overripe, equals(const Color(0xFFC66A28)));
@@ -32,7 +32,7 @@ void main() {
       },
     );
 
-    test('darkTheme has Material 3 enabled and Warm Cocoa Night tokens', () {
+    test('darkTheme has Material 3 enabled and Deep Antique Gold tokens', () {
       final theme = AppTheme.darkTheme;
       expect(theme.useMaterial3, isTrue);
       expect(theme.colorScheme.primary, equals(AppColors.dPrimary));

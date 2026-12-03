@@ -1,55 +1,59 @@
 import 'package:flutter/material.dart';
 
 /// Central color definitions for BananaLens following a strict 60-30-10 rule:
-/// - 60% Primary Base: Warm Banana White (`#FFFDF7`), Crisp White (`#FFFFFF`), Soft Banana Cream (`#FFF6DC`)
-/// - 30% Secondary Brand: Ripe Banana Gold (`#F4C418`) + Dark Chocolate Brown (`#3B2112`) — ZERO BLACK
-/// - 10% Accent: Fresh Banana Leaf Green (`#5D9412` / `#A3D955` / `#EEF7DF`)
+/// - 60% Primary Base: Crisp White (`#FFFFFF`) & Soft Warm Cream (`#FFF6D6`)
+/// - 30% Secondary Brand: Banana Yellow (`#FFD23F`), Dark Gold (`#B8860B`), & Deep Gold Ink (`#5C4400`)
+/// - 10% Accent: Fresh Banana Leaf Green (`#2F7D46` / `#A3D955` / `#E9F4EC`)
 abstract final class AppColors {
-  // ── Light Mode (Banana Yellow, Brown, Cream, Soft Beige, Leaf Green, Ripe Orange) ──
-  static const Color lBackground = Color(0xFFFFF9ED); // Banana Cream
-  static const Color lSurface = Color(0xFFFFFFFF); // Crisp White Card
-  static const Color lPrimarySoft = Color(0xFFFAF8F5); // Clean Warm Off-White
-  static const Color lBorder = Color(
-    0xFFF0EDE6,
-  ); // Soft Off-White Border & Divider
+  // ── Light Mode (Palet Putih & Kuning: #FFFFFF, #FFF6D6, #FFD23F, #B8860B, #5C4400) ──
+  static const Color lBackground = Color(0xFFFFFFFF); // Putih (Latar & Kartu)
+  static const Color lSurface = Color(0xFFFFFFFF); // Putih Bersih
+  static const Color lPrimarySoft = Color(
+    0xFFFFF6D6,
+  ); // Krem Muda (Latar Kedua)
+  static const Color lBorder = Color(0xFFEFE4B8); // Garis Krem Keemasan Lembut
 
-  static const Color lPrimary = Color(0xFFFFC914); // Banana Yellow
-  static const Color lOnPrimary = Color(0xFF3B2417); // Banana Brown Ink
-  static const Color lAccent = Color(0xFF3B2417); // Banana Brown Secondary
-  static const Color lAccentWarm = Color(0xFF543422); // Warm Banana Brown
+  static const Color lPrimary = Color(0xFFFFD23F); // Kuning (Tombol & Sorotan)
+  static const Color lOnPrimary = Color(
+    0xFF5C4400,
+  ); // Kuning Tua Pekat (Kontras Tinggi)
+  static const Color lAccent = Color(0xFFB8860B); // Kuning Tua (Aksen & Ikon)
+  static const Color lAccentWarm = Color(0xFF8A6400); // Kuning Tua Sedang
   static const Color lSurfaceDark = Color(
-    0xFF3B2417,
-  ); // Banana Brown Dark Block
-  static const Color lText = Color(0xFF3B2417); // Banana Brown Primary Text
-  static const Color lMuted = Color(0xFF6E5240); // Soft Cocoa Muted
+    0xFF5C4400,
+  ); // Kuning Tua Pekat (Blok Gelap)
+  static const Color lText = Color(0xFF5C4400); // Kuning Tua Pekat (Teks Utama)
+  static const Color lMuted = Color(
+    0xFF7D6520,
+  ); // Kuning Tua Redup (Teks Sekunder)
 
   static const Color lLeafGreen = Color(0xFFA3D955); // Light Leaf Tint
   static const Color lLeafStrong = Color(0xFF2F7D46); // Leaf Green Success
   static const Color lLeafSoft = Color(0xFFE9F4EC); // Soft Leaf Green Tint
   static const Color lError = Color(0xFFC43E2B); // Semantic Brick Red
 
-  // ── Dark Mode (Banana Brown Night) ──
-  static const Color dBackground = Color(0xFF26160D); // Deep Banana Brown
-  static const Color dSurface = Color(0xFF3B2417); // Banana Brown Dark Surface
-  static const Color dPrimarySoft = Color(0xFF4A2E1E); // Warm Espresso Surface
-  static const Color dSurfaceDark = Color(0xFF1D110A); // Deepest Brown Block
-  static const Color dPrimary = Color(0xFFFFC914); // Banana Yellow
-  static const Color dOnPrimary = Color(0xFF3B2417); // Banana Brown Ink
+  // ── Dark Mode (Deep Antique Gold Night) ──
+  static const Color dBackground = Color(0xFF1A1608); // Deep Gold-Black
+  static const Color dSurface = Color(0xFF26200C); // Dark Antique Gold Surface
+  static const Color dPrimarySoft = Color(0xFF332B10); // Elevated Gold Surface
+  static const Color dSurfaceDark = Color(0xFF120F05); // Deepest Gold Block
+  static const Color dPrimary = Color(0xFFFFD23F); // Kuning (Tombol & Sorotan)
+  static const Color dOnPrimary = Color(0xFF5C4400); // Kuning Tua Pekat
   static const Color dAccent = Color(
-    0xFFC48B5C,
-  ); // Warm Cocoa Accent (dark mode contrast)
-  static const Color dAccentWarm = Color(0xFF8C5A34); // Deep Caramel
+    0xFFE0B438,
+  ); // Bright Warm Gold Accent (dark mode contrast)
+  static const Color dAccentWarm = Color(0xFFB8860B); // Kuning Tua
   static const Color dLeafGreen = Color(0xFF4CAF6A); // Leaf Green Dark Mode
   static const Color dLeafStrong = Color(0xFF66C782); // Bright Leaf Green
   static const Color dLeafSoft = Color(0xFF1E3524); // Dark Leaf Tint
-  static const Color dText = Color(0xFFFFF9ED); // Banana Cream Ink
-  static const Color dMuted = Color(0xFFC8B09A); // Warm Latte Muted
-  static const Color dBorder = Color(0xFF523424); // Banana Brown Hairline
+  static const Color dText = Color(0xFFFFF6D6); // Krem Muda Ink
+  static const Color dMuted = Color(0xFFD1C291); // Soft Gold Muted
+  static const Color dBorder = Color(0xFF423716); // Dark Gold Hairline
   static const Color dError = Color(0xFFFF6B57); // Soft Coral Red
 
-  static const Color onAccent = Color(0xFFFFF9ED); // Banana Cream on Brown
-  static const Color instrumentInk = Color(0xFF3B2417);
-  static const Color trackInactive = Color(0xFFF0EDE6);
+  static const Color onAccent = Color(0xFFFFFFFF); // Putih di atas Kuning Tua
+  static const Color instrumentInk = Color(0xFF5C4400);
+  static const Color trackInactive = Color(0xFFFFF6D6);
 
   // Backward compatibility aliases
   static const Color primarySeed = lPrimary;
@@ -103,10 +107,10 @@ class RipenessColors extends ThemeExtension<RipenessColors> {
     onUnripeContainer: Color(0xFF1D522D),
     ripe: Color(0xFFFFC914),
     ripeContainer: Color(0xFFFFF9ED),
-    onRipeContainer: Color(0xFF3B2417),
+    onRipeContainer: Color(0xFF5C4400),
     overripe: Color(0xFFC66A28),
     overripeContainer: Color(0xFFFBECE0),
-    onOverripeContainer: Color(0xFF3B2417),
+    onOverripeContainer: Color(0xFF5C4400),
     rotten: Color(0xFFC43E2B),
     rottenContainer: Color(0xFFFCE9E6),
     onRottenContainer: Color(0xFF7D2215),

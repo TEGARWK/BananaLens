@@ -65,26 +65,25 @@ class _HomeHeroScanCardState extends State<HomeHeroScanCard>
     final theme = Theme.of(context);
     final harvest = context.harvest;
     final isDark = theme.brightness == Brightness.dark;
-    final cardBg = isDark
-        ? theme.colorScheme.surface
-        : theme.colorScheme.primary;
-    final textInk = isDark
-        ? theme.colorScheme.onSurface
-        : theme.colorScheme.onPrimary;
-    final cocoaAccent = isDark ? theme.colorScheme.primary : harvest.accent;
-    final onCocoaAccent = isDark
-        ? theme.colorScheme.onPrimary
-        : harvest.onAccent;
+    final cardBg = theme.colorScheme.surface;
+    final textInk = theme.colorScheme.onSurface;
+    final accentGold = isDark ? theme.colorScheme.primary : harvest.accent;
+    final primaryYellow = theme.colorScheme.primary;
+    final onPrimaryYellow = theme.colorScheme.onPrimary;
 
     return Container(
       decoration: BoxDecoration(
         color: cardBg,
         borderRadius: BorderRadius.circular(AppDimens.rHero),
+        border: Border.all(
+          color: isDark ? harvest.border : accentGold.withValues(alpha: 0.28),
+          width: 1.2,
+        ),
       ),
       clipBehavior: Clip.antiAlias,
       child: CustomPaint(
         foregroundPainter: ScannerCornerPainter(
-          color: cocoaAccent.withValues(alpha: isDark ? 0.6 : 0.72),
+          color: accentGold.withValues(alpha: isDark ? 0.65 : 0.85),
           bracketLength: 14,
           strokeWidth: 2.0,
           inset: 7,
@@ -109,15 +108,19 @@ class _HomeHeroScanCardState extends State<HomeHeroScanCard>
                             vertical: 4,
                           ),
                           decoration: BoxDecoration(
-                            color: cocoaAccent,
+                            color: harvest.primarySoft,
                             borderRadius: BorderRadius.circular(
                               AppDimens.rSharp,
+                            ),
+                            border: Border.all(
+                              color: accentGold.withValues(alpha: 0.45),
+                              width: 1,
                             ),
                           ),
                           child: Text(
                             'DETEKSI INSTAN // AI',
                             style: theme.textTheme.labelSmall?.copyWith(
-                              color: onCocoaAccent,
+                              color: accentGold,
                               fontWeight: FontWeight.w800,
                               fontSize: 10,
                               letterSpacing: 0.7,
@@ -138,7 +141,7 @@ class _HomeHeroScanCardState extends State<HomeHeroScanCard>
                         Text(
                           'Ketahui tingkat kematangan pisang dan temukan rekomendasi olahan yang cocok.',
                           style: theme.textTheme.bodyMedium?.copyWith(
-                            color: textInk.withValues(alpha: 0.82),
+                            color: harvest.muted,
                             height: 1.38,
                           ),
                         ),
@@ -150,11 +153,9 @@ class _HomeHeroScanCardState extends State<HomeHeroScanCard>
                     child: _FloatingBananasCluster(
                       animation: _floatController,
                       isDark: isDark,
-                      strokeColor: isDark
-                          ? theme.colorScheme.primary
-                          : AppColors.lText,
+                      strokeColor: isDark ? primaryYellow : AppColors.lText,
                       cocoaColor: harvest.accent,
-                      primaryYellow: theme.colorScheme.primary,
+                      primaryYellow: primaryYellow,
                     ),
                   ),
                 ],
@@ -163,7 +164,7 @@ class _HomeHeroScanCardState extends State<HomeHeroScanCard>
               Row(
                 children: [
                   Material(
-                    color: cocoaAccent,
+                    color: primaryYellow,
                     borderRadius: BorderRadius.circular(AppDimens.rButton),
                     child: InkWell(
                       onTap: widget.isBusy ? null : widget.onScanTap,
@@ -178,15 +179,15 @@ class _HomeHeroScanCardState extends State<HomeHeroScanCard>
                           children: [
                             Icon(
                               Icons.center_focus_weak_rounded,
-                              color: onCocoaAccent,
+                              color: onPrimaryYellow,
                               size: 18,
                             ),
                             const SizedBox(width: AppDimens.s8),
                             Text(
                               'Scan Pisang',
                               style: theme.textTheme.labelLarge?.copyWith(
-                                color: onCocoaAccent,
-                                fontWeight: FontWeight.w700,
+                                color: onPrimaryYellow,
+                                fontWeight: FontWeight.w800,
                               ),
                             ),
                           ],
@@ -196,9 +197,7 @@ class _HomeHeroScanCardState extends State<HomeHeroScanCard>
                   ),
                   const SizedBox(width: AppDimens.s8),
                   Material(
-                    color: isDark
-                        ? harvest.primarySoft
-                        : theme.colorScheme.surface,
+                    color: harvest.primarySoft,
                     borderRadius: BorderRadius.circular(AppDimens.rButton),
                     child: InkWell(
                       onTap: widget.isBusy ? null : widget.onGalleryTap,
@@ -207,6 +206,12 @@ class _HomeHeroScanCardState extends State<HomeHeroScanCard>
                         height: 48,
                         padding: const EdgeInsets.symmetric(
                           horizontal: AppDimens.s16,
+                        ),
+                        decoration: BoxDecoration(
+                          borderRadius: BorderRadius.circular(
+                            AppDimens.rButton,
+                          ),
+                          border: Border.all(color: harvest.border, width: 1),
                         ),
                         child: Row(
                           mainAxisSize: MainAxisSize.min,
@@ -217,13 +222,13 @@ class _HomeHeroScanCardState extends State<HomeHeroScanCard>
                                 height: 16,
                                 child: CircularProgressIndicator(
                                   strokeWidth: 2,
-                                  color: textInk,
+                                  color: accentGold,
                                 ),
                               )
                             else
                               Icon(
                                 Icons.photo_library_outlined,
-                                color: textInk,
+                                color: accentGold,
                                 size: 18,
                               ),
                             const SizedBox(width: AppDimens.s4 + 2),

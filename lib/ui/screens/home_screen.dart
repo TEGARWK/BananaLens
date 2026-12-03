@@ -147,87 +147,120 @@ class _HomeHeader extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final ink = theme.colorScheme.onSurface;
-    return Row(
-      mainAxisAlignment: MainAxisAlignment.spaceBetween,
-      crossAxisAlignment: CrossAxisAlignment.center,
-      children: [
-        Expanded(
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              Row(
-                children: [
-                  const IndustrialBananaMark(size: 32),
-                  const SizedBox(width: AppDimens.s8),
-                  Text(
-                    AppStrings.appName,
-                    style: theme.textTheme.titleMedium?.copyWith(
-                      color: ink,
-                      fontWeight: FontWeight.w800,
-                      letterSpacing: -0.3,
+    final isDark = theme.brightness == Brightness.dark;
+    final headerBg = isDark
+        ? theme.colorScheme.surface
+        : theme.colorScheme.primary;
+    final headerInk = isDark
+        ? theme.colorScheme.onSurface
+        : theme.colorScheme.onPrimary;
+    final subInk = headerInk.withValues(alpha: 0.78);
+
+    return Container(
+      padding: const EdgeInsets.symmetric(
+        horizontal: AppDimens.s16,
+        vertical: AppDimens.s12 + 2,
+      ),
+      decoration: BoxDecoration(
+        color: headerBg,
+        borderRadius: BorderRadius.circular(AppDimens.rHero),
+        border: isDark
+            ? Border.all(color: harvest.border, width: 1)
+            : Border.all(
+                color: harvest.accent.withValues(alpha: 0.25),
+                width: 1,
+              ),
+      ),
+      child: Row(
+        mainAxisAlignment: MainAxisAlignment.spaceBetween,
+        crossAxisAlignment: CrossAxisAlignment.center,
+        children: [
+          Expanded(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Row(
+                  children: [
+                    const IndustrialBananaMark(size: 32),
+                    const SizedBox(width: AppDimens.s8),
+                    Text(
+                      AppStrings.appName,
+                      style: theme.textTheme.titleMedium?.copyWith(
+                        color: headerInk,
+                        fontWeight: FontWeight.w800,
+                        letterSpacing: -0.3,
+                      ),
                     ),
+                  ],
+                ),
+                const SizedBox(height: AppDimens.s8),
+                Text(
+                  '$greeting, $name',
+                  style: theme.textTheme.headlineMedium?.copyWith(
+                    color: headerInk,
+                    fontWeight: FontWeight.w800,
+                    letterSpacing: -0.5,
                   ),
-                ],
-              ),
-              const SizedBox(height: AppDimens.s8),
-              Text(
-                '$greeting, $name',
-                style: theme.textTheme.headlineMedium?.copyWith(
-                  fontWeight: FontWeight.w800,
-                  letterSpacing: -0.5,
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
                 ),
-                maxLines: 1,
-                overflow: TextOverflow.ellipsis,
-              ),
-              const SizedBox(height: 2),
-              Text(
-                'Pantau kematangan pisang hari ini.',
-                style: theme.textTheme.bodyMedium?.copyWith(
-                  color: harvest.muted,
+                const SizedBox(height: 2),
+                Text(
+                  'Pantau kematangan pisang hari ini.',
+                  style: theme.textTheme.bodyMedium?.copyWith(color: subInk),
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
                 ),
-                maxLines: 1,
-                overflow: TextOverflow.ellipsis,
-              ),
-            ],
+              ],
+            ),
           ),
-        ),
-        const SizedBox(width: AppDimens.s12),
-        Semantics(
-          button: true,
-          label: 'Buka profil saya',
-          child: InkWell(
-            onTap: () => context.go('/profile'),
-            borderRadius: BorderRadius.circular(AppDimens.rButton),
-            child: Container(
-              width: 44,
-              height: 44,
-              decoration: BoxDecoration(
-                color: harvest.accent,
-                borderRadius: BorderRadius.circular(AppDimens.rButton),
-              ),
-              child: CustomPaint(
-                foregroundPainter: ScannerCornerPainter(
-                  color: theme.colorScheme.primary.withValues(alpha: 0.85),
-                  bracketLength: 8,
-                  strokeWidth: 1.4,
-                  inset: 3,
-                  style: ScannerCornerStyle.diagonal2,
+          const SizedBox(width: AppDimens.s12),
+          Semantics(
+            button: true,
+            label: 'Buka profil saya',
+            child: InkWell(
+              onTap: () => context.go('/profile'),
+              borderRadius: BorderRadius.circular(AppDimens.rButton),
+              child: Container(
+                width: 44,
+                height: 44,
+                decoration: BoxDecoration(
+                  color: isDark ? theme.colorScheme.primary : harvest.accent,
+                  borderRadius: BorderRadius.circular(AppDimens.rButton),
+                  border: Border.all(
+                    color: isDark
+                        ? harvest.border
+                        : theme.colorScheme.surface.withValues(alpha: 0.65),
+                    width: 1.2,
+                  ),
                 ),
-                child: Center(
-                  child: Text(
-                    name.isNotEmpty ? name[0].toUpperCase() : 'U',
-                    style: theme.textTheme.titleMedium?.copyWith(
-                      color: harvest.onAccent,
-                      fontWeight: FontWeight.w800,
+                child: CustomPaint(
+                  foregroundPainter: ScannerCornerPainter(
+                    color: isDark
+                        ? theme.colorScheme.onPrimary.withValues(alpha: 0.7)
+                        : theme.colorScheme.primary.withValues(alpha: 0.85),
+                    bracketLength: 8,
+                    strokeWidth: 1.4,
+                    inset: 3,
+                    style: ScannerCornerStyle.diagonal2,
+                  ),
+                  child: Center(
+                    child: Text(
+                      name.isNotEmpty ? name[0].toUpperCase() : 'U',
+                      style: theme.textTheme.titleMedium?.copyWith(
+                        color: isDark
+                            ? theme.colorScheme.onPrimary
+                            : harvest.onAccent,
+                        fontWeight: FontWeight.w800,
+                      ),
                     ),
                   ),
                 ),
               ),
             ),
           ),
-        ),
-      ],
+        ],
+      ),
     );
   }
 }
