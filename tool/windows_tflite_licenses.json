@@ -1,0 +1,62 @@
+{
+  "abseil": {
+    "url": "https://raw.githubusercontent.com/abseil/abseil-cpp/d38452e1ee03523a208362186fd42248ff2609f6/LICENSE",
+    "sha256": "C79A7FEA0E3CAC04CD43F20E7B648E5A0FF8FA5344E644B0EE09CA1162B62747"
+  },
+  "cpuinfo": {
+    "url": "https://raw.githubusercontent.com/pytorch/cpuinfo/8a9210069b5a37dd89ed118a783945502a30a4ae/LICENSE",
+    "sha256": "8E7E60636C3AA0CB03571A1A841CE5697F9551FF92B3C426C2561613D15ADE70"
+  },
+  "eigen": {
+    "url": "https://gitlab.com/libeigen/eigen/-/raw/dcbaf2d608f306450f1e74949eb87e9a22a7ef4b/COPYING.MPL2",
+    "sha256": "66A3107D5AD6A058AAB753EAAC2047CCB2ED0E39465DD0FE5844DA3E300D5172"
+  },
+  "farmhash": {
+    "url": "https://raw.githubusercontent.com/google/farmhash/0d859a811870d10f53a594927d0d0b97573ad06d/COPYING",
+    "sha256": "4162DD091CAAE234F72D3B57E138174F733E736B2430A4C51B098B17D866FCB6"
+  },
+  "fft2d": {
+    "url": "https://raw.githubusercontent.com/petewarden/OouraFFT/v1.0/readme2d.txt",
+    "sha256": "0B2A2082537735A2A576DBEC2E8F9C1A09812EAC6DF6A389502A6BA860072906"
+  },
+  "flatbuffers": {
+    "url": "https://raw.githubusercontent.com/google/flatbuffers/v25.9.23/LICENSE",
+    "sha256": "CFC7749B96F63BD31C3C42B5C471BF756814053E847C10F3EB003417BC523D30"
+  },
+  "fp16": {
+    "url": "https://raw.githubusercontent.com/Maratyszcza/FP16/0a92994d729ff76a58f692d3028ca1b64b145d91/LICENSE",
+    "sha256": "17E4F539024BE2749EE729D1E2F01D24CEF12ECE8C9BF18E91A4349BE29C80BF"
+  },
+  "fxdiv": {
+    "url": "https://raw.githubusercontent.com/Maratyszcza/FXdiv/b408327ac2a15ec3e43352421954f5b1967701d1/LICENSE",
+    "sha256": "7CAC00006125B1486A27E4801ED66357236E984C540BD323945AB7B66B078EC3"
+  },
+  "gemmlowp": {
+    "url": "https://raw.githubusercontent.com/google/gemmlowp/16e8662c34917be0065110bfcd9cc27d30f52fdf/LICENSE",
+    "sha256": "CFC7749B96F63BD31C3C42B5C471BF756814053E847C10F3EB003417BC523D30"
+  },
+  "ml_dtypes": {
+    "url": "https://raw.githubusercontent.com/jax-ml/ml_dtypes/00d98cd92ade342fef589c0470379abb27baebe9/LICENSE",
+    "sha256": "CFC7749B96F63BD31C3C42B5C471BF756814053E847C10F3EB003417BC523D30"
+  },
+  "neon2sse": {
+    "url": "https://raw.githubusercontent.com/intel/ARM_NEON_2_x86_SSE/a15b489e1222b2087007546b4912e21293ea86ff/LICENSE",
+    "sha256": "7022F51B439A5915E933ECC270C83E24CA0CB2CCEEB08B0132DCD4DBB03ED2DC"
+  },
+  "pthreadpool": {
+    "url": "https://raw.githubusercontent.com/google/pthreadpool/0e6ca13779b57d397a5ba6bfdcaa8a275bc8ea2e/LICENSE",
+    "sha256": "57814A606B4D0FB087D9A534919084B6C11B58A4174CB5A4AEF200187780DC3A"
+  },
+  "ruy": {
+    "url": "https://raw.githubusercontent.com/google/ruy/3286a34cc8de6149ac6844107dfdffac91531e72/LICENSE",
+    "sha256": "CFC7749B96F63BD31C3C42B5C471BF756814053E847C10F3EB003417BC523D30"
+  },
+  "tensorflow": {
+    "url": "https://raw.githubusercontent.com/tensorflow/tensorflow/a481b10260dfdf833a1b16007eead49c1d7febf3/LICENSE",
+    "sha256": "71C6915D04265772A0339BED47276942C678B45CC01534210EBE6984FD1AEC65"
+  },
+  "xnnpack": {
+    "url": "https://raw.githubusercontent.com/google/XNNPACK/25b42dfddb0ee22170d73ff0d4b333ea1e6edfeb/LICENSE",
+    "sha256": "63F519E15726F4C4F830BD958F694C84FECB4E0A4CACC527D2696BB71EF95ADA"
+  }
+}

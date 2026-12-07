@@ -10,6 +10,7 @@ $output = [IO.Path]::GetFullPath($OutputDirectory)
 $required = @(
     'BananaLens.exe',
     'flutter_windows.dll',
+    'file_selector_windows_plugin.dll',
     'data/icudtl.dat',
     'data/app.so',
     'blobs/libtensorflowlite_c-win.dll',
@@ -39,19 +40,63 @@ if (-not (Select-String -LiteralPath "$release/blobs/PROVENANCE.txt" -SimpleMatc
     throw 'Bundled TensorFlow Lite DLL does not match its provenance.'
 }
 
-$process = Start-Process -FilePath (Join-Path $release 'BananaLens.exe') `
-    -WorkingDirectory ([IO.Path]::GetTempPath()) -PassThru
+New-Item -ItemType Directory -Force -Path $output | Out-Null
+$archive = Join-Path $output 'BananaLens-Windows-x64-feasibility.zip'
+Compress-Archive -Path "$release/*" -DestinationPath $archive -Force
+$extracted = Join-Path ([IO.Path]::GetTempPath()) ("BananaLens-extracted-" + [guid]::NewGuid())
+Expand-Archive -LiteralPath $archive -DestinationPath $extracted
+foreach ($file in $files) {
+    $relativePath = [IO.Path]::GetRelativePath($release, $file.FullName)
+    $originalHash = (Get-FileHash -LiteralPath $file.FullName).Hash
+    $extractedHash = (Get-FileHash -LiteralPath (Join-Path $extracted $relativePath)).Hash
+    if ($originalHash -ne $extractedHash) { throw "ZIP changed bundle file: $relativePath" }
+}
+
+Add-Type -TypeDefinition @'
+using System;
+using System.Runtime.InteropServices;
+using System.Text;
+
+public static class BananaLensWindowProbe {
+    private delegate bool VisitWindow(IntPtr window, IntPtr context);
+    [DllImport("user32.dll")]
+    private static extern bool EnumWindows(VisitWindow callback, IntPtr context);
+    [DllImport("user32.dll")]
+    private static extern uint GetWindowThreadProcessId(IntPtr window, out uint process);
+    [DllImport("user32.dll", CharSet = CharSet.Unicode)]
+    private static extern int GetWindowText(IntPtr window, StringBuilder text, int capacity);
+
+    public static IntPtr Find(uint expectedProcess) {
+        IntPtr found = IntPtr.Zero;
+        EnumWindows((window, context) => {
+            GetWindowThreadProcessId(window, out uint process);
+            if (process != expectedProcess) return true;
+            var title = new StringBuilder(128);
+            GetWindowText(window, title, title.Capacity);
+            if (title.ToString() != "BananaLens") return true;
+            found = window;
+            return false;
+        }, IntPtr.Zero);
+        return found;
+    }
+}
+'@
+$process = Start-Process -FilePath (Join-Path $extracted 'BananaLens.exe') `
+    -WorkingDirectory ([IO.Path]::GetTempPath()) -WindowStyle Hidden -PassThru
 try {
     for ($attempt = 0; $attempt -lt 25; $attempt++) {
         Start-Sleep -Seconds 1
         $process.Refresh()
         if ($process.HasExited) { throw 'Windows release exited during startup.' }
-        if ($process.MainWindowHandle -ne [IntPtr]::Zero) { break }
+        $window = [BananaLensWindowProbe]::Find($process.Id)
+        if ($window -ne [IntPtr]::Zero) { break }
     }
-    if ($process.MainWindowHandle -eq [IntPtr]::Zero) {
+    if ($window -eq [IntPtr]::Zero) {
         throw 'Windows release did not create a main window.'
     }
-    'Windows release started and created the main window.'
+    Start-Sleep -Seconds 3
+    if ($process.HasExited) { throw 'Windows release exited immediately after opening.' }
+    'Windows release started from the extracted ZIP and created the main window.'
 } finally {
     if (-not $process.HasExited) {
         [void]$process.CloseMainWindow()
@@ -60,13 +105,12 @@ try {
     $process.Dispose()
 }
 
-New-Item -ItemType Directory -Force -Path $output | Out-Null
 $files | ForEach-Object {
     '{0}  {1}' -f (Get-FileHash -LiteralPath $_.FullName).Hash,
         [IO.Path]::GetRelativePath($release, $_.FullName).Replace('\', '/')
 } | Sort-Object | Set-Content -Encoding ascii (Join-Path $output 'bundle-files.sha256')
-$archive = Join-Path $output 'BananaLens-WO001-windows-x64.zip'
-Compress-Archive -Path "$release/*" -DestinationPath $archive -Force
 $hash = (Get-FileHash -LiteralPath $archive).Hash
 "$hash  $([IO.Path]::GetFileName($archive))" |
     Set-Content -Encoding ascii (Join-Path $output 'zip.sha256')
+Copy-Item -LiteralPath "$release/blobs/PROVENANCE.txt" -Destination $output
+Get-Content -LiteralPath (Join-Path $output 'zip.sha256')

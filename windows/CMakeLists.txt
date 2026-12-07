@@ -24,7 +24,7 @@ set(TFLITE_DLL "${TFLITE_DIR}/libtensorflowlite_c-win.dll")
 foreach(NATIVE_FILE "${TFLITE_DLL}" "${TFLITE_DIR}/LICENSE"
                     "${TFLITE_DIR}/PROVENANCE.txt")
   if(NOT EXISTS "${NATIVE_FILE}")
-    message(FATAL_ERROR "Prepare the x64 TensorFlow Lite runtime with tool/build_windows_tflite.ps1.")
+    message(FATAL_ERROR "Prepare the x64 TensorFlow Lite runtime with tool/fetch_windows_tflite.ps1.")
   endif()
 endforeach()
 

@@ -14,7 +14,7 @@ import 'package:tflite_flutter/tflite_flutter.dart';
 /// the application that will be distributed.
 Future<void> main(List<String> args) async {
   WidgetsFlutterBinding.ensureInitialized();
-  if (!Platform.isWindows || args.length != 2) exit(2);
+  if (!Platform.isWindows || args.length != 3) exit(2);
 
   final report = <String, Object?>{};
   var code = 0;
@@ -23,39 +23,41 @@ Future<void> main(List<String> args) async {
       TfliteImageNetBananaGate.defaultAssetPath,
       OnDeviceScanService.tfliteAssetPath,
     ]) {
-      await _invokeBundledModel(asset);
-      report[p.basename(asset)] = 'PASS: allocation, isolate invoke, disposal';
+      report[p.basename(asset)] = await _invokeBundledModel(asset);
     }
-    report['samples'] = await _scanSamples(args.first);
+    report['samples'] = await _scanSamples(args.first, args[2]);
   } catch (error) {
     report['failure'] = error.toString();
     code = 1;
   }
   await File(
-    args.last,
+    args[1],
   ).writeAsString(const JsonEncoder.withIndent('  ').convert(report));
   exit(code);
 }
 
-Future<Map<String, Object?>> _scanSamples(String workspace) async {
+Future<Map<String, Object?>> _scanSamples(
+  String workspace,
+  String nonBananaPhoto,
+) async {
   final scanner = OnDeviceScanService(useMlKit: false);
   final scratch = await Directory.systemTemp.createTemp('uji BananaLens é ');
   try {
     final results = <String, Object?>{};
-    const samples = [
+    final samples = [
       'baca/foto_uji/01_hijau_terpal_biru_2252_busuk.jpg',
       'baca/foto_uji/04_kuning_latar_putih_2253_matang.jpg',
       'baca/foto_uji/06_kuning_bintik_latar_putih_2254_busuk.jpg',
       'baca/foto_uji/05_hitam_latar_putih_2254_busuk.png',
-      'hasil_testing/screenshots_v2_4kelas/12_non_pisang_mangga_ditolak_benar.png',
+      nonBananaPhoto,
     ];
     for (final sample in samples) {
       final name = p.basename(sample);
       final file = await File(
-        p.join(workspace, sample),
+        p.isAbsolute(sample) ? sample : p.join(workspace, sample),
       ).copy(p.join(scratch.path, 'sampel é $name'));
       final outcome = await scanner.scan(file.path);
-      if (name.contains('non_pisang') && outcome is! ScanUncertain) {
+      if (sample == nonBananaPhoto && outcome is! ScanUncertain) {
         throw StateError('Expected the gate to reject $name.');
       }
       results[name] = switch (outcome) {
@@ -66,6 +68,11 @@ Future<Map<String, Object?>> _scanSamples(String workspace) async {
         ScanUncertain() => 'uncertain',
         ScanFailure() => throw StateError('Sample inference failed for $name.'),
       };
+    }
+    if (results.values.every((result) => result is! Map)) {
+      throw StateError(
+        'No banana sample completed the full pipeline: $results',
+      );
     }
     final corrupt = await File(
       p.join(scratch.path, 'rusak.jpg'),
@@ -83,17 +90,33 @@ Future<Map<String, Object?>> _scanSamples(String workspace) async {
   }
 }
 
-Future<void> _invokeBundledModel(String asset) async {
+Future<Map<String, Object>> _invokeBundledModel(String asset) async {
   final interpreter = await Interpreter.fromAsset(asset);
   IsolateInterpreter? worker;
   try {
-    final input = Uint8List(interpreter.getInputTensor(0).numBytes());
-    final output = Uint8List(interpreter.getOutputTensor(0).numBytes());
+    final inputTensor = interpreter.getInputTensor(0);
+    final outputTensor = interpreter.getOutputTensor(0);
+    final input = Uint8List(inputTensor.numBytes());
+    final output = Uint8List(outputTensor.numBytes());
+    final repeatedOutput = Uint8List(output.length);
     worker = await IsolateInterpreter.create(address: interpreter.address);
     await worker.run(input.buffer, output.buffer);
+    await worker.run(input.buffer, repeatedOutput.buffer);
     if (output.every((value) => value == 0)) {
       throw StateError('Model returned an empty output: $asset');
     }
+    for (var index = 0; index < output.length; index++) {
+      if (output[index] != repeatedOutput[index]) {
+        throw StateError('Repeated inference changed the output: $asset');
+      }
+    }
+    return {
+      'status': 'PASS: allocation, two isolate invocations, disposal',
+      'inputShape': inputTensor.shape,
+      'inputType': inputTensor.type.name,
+      'outputShape': outputTensor.shape,
+      'outputType': outputTensor.type.name,
+    };
   } finally {
     await worker?.close();
     interpreter.close();
