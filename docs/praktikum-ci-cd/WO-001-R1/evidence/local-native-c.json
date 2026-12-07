@@ -1,0 +1,16 @@
+{
+  "runtime": "2.21.0",
+  "dll_sha256": "44d5d07fef8a4d5b7c58b8e8b283ec1e900081eb60464ee7ed96a18b662c1476",
+  "models": {
+    "imagenet_banana_gate.tflite": {
+      "input_bytes": 150528,
+      "output_bytes": 1000,
+      "invoked": true
+    },
+    "mobilenet_v3_extractor.tflite": {
+      "input_bytes": 602112,
+      "output_bytes": 2304,
+      "invoked": true
+    }
+  }
+}

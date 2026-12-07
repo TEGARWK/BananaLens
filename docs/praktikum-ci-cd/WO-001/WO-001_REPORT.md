@@ -2,7 +2,7 @@
 
 **Baseline** `main@2b55c50` · **Branch** `feature/ci-cd-windows` · **Tanggal** 7 Desember 2026
 
-**Status WO-001: PARTIALLY COMPLETED** · 9 dari 21 kriteria lulus (P0 7/15, P1 2/6). QC-001 masih terbuka.
+**Status saat WO-001 ditutup** PARTIALLY COMPLETED · 9 dari 21 kriteria lulus. **Setelah WO-001-R1** 13 dari 21 lulus. QC-001 masih terbuka. [Laporan recovery](../WO-001-R1/WO-001-R1_REPORT.md)
 
 ## Ringkasan
 
@@ -42,9 +42,9 @@ Branch aktif `feature/ci-cd-windows` berisi implementasi `8f12765` dan laporan W
 | P0 | Windows runner tersedia | PASS · Runner Flutter x64 ada di branch dan runner GitHub tersedia untuk run manual. |
 | P0 | Platform adapter terintegrasi | PASS · Tes provider dan widget lulus. UI desktop tidak me-mount provider kamera. |
 | P0 | Memilih gambar pada Windows | BLOCKED · Jalur file picker dan widget diuji. Dialog native EXE belum diuji. |
-| P0 | Inferensi TFLite Windows | BLOCKED · Menunggu bukti alokasi, invoke, dan disposal kedua model di Windows x64. |
-| P0 | Klasifikasi kematangan Windows | BLOCKED · Menunggu hasil sampel dari pipeline Windows. |
-| P0 | Non-pisang dan gambar rusak ditangani | BLOCKED · Preprocessing rusak/format salah lulus. Penolakan non-pisang melalui DLL Windows perlu bukti native. |
+| P0 | Inferensi TFLite Windows | PASS · Kedua model asli lulus alokasi, invoke berulang pada isolate, dan disposal dengan DLL x64 Windows di Flutter headless. |
+| P0 | Klasifikasi kematangan Windows | PASS · Pipeline Windows menghasilkan `ripe` dengan confidence 99,78% untuk foto Cavendish. Empat fixture historis ditolak Banana Gate. |
+| P0 | Non-pisang dan gambar rusak ditangani | PASS · Foto Grace Hopper menghasilkan `uncertain`, JPEG rusak menghasilkan pesan foto tidak bisa dibuka. |
 | P0 | SQLite desktop menyimpan dan membaca riwayat | PASS · CRUD native skema v5, buka ulang DB dan path Unicode lulus lokal dan di runner. |
 | P0 | Sesi lokal membuka fitur utama | BLOCKED · Layanan sesi dan layar login lulus tes terarah. Akses fitur dari EXE belum diuji. |
 | P0 | Resep lokal berfungsi | PASS · Repository membaca resep dari DB FFI setelah dibuka ulang. |
@@ -52,17 +52,17 @@ Branch aktif `feature/ci-cd-windows` berisi implementasi `8f12765` dan laporan W
 | P0 | Artefak distribusi bebas kredensial privat | BLOCKED · Guard paket Windows dan fixture Android lulus. ZIP Windows belum diverifikasi. |
 | P0 | Fitur inti Android | PASS · APK release-mode, kamera, galeri, scan dan riwayat lulus. Smoke test memakai akun QA lokal. |
 | P0 | Resolusi lockfile, analyzer, automated tests | PASS · Resolusi ketat lulus, analyzer 0 isu, 164/164 tes. |
-| P0 | Build release dan startup Windows | BLOCKED · Visual Studio C++ tidak tersedia di host. Build TensorFlow Lite C gagal di GitHub sebelum tahap build Flutter. |
+| P0 | Build release dan startup Windows | BLOCKED · Visual Studio C++ tidak tersedia di host. Run R1 kedua memakai DLL terverifikasi dan melewati konfigurasi CMake, lalu gagal pada C4238/C2220 di `firebase_auth_plugin` saat build probe. |
 | P0 | Seluruh native dependencies tersedia dalam paket | BLOCKED · Belum ada bukti ZIP rilis yang dapat diperiksa. |
 | P1 | Riwayat bertahan setelah restart aplikasi Windows | BLOCKED · Buka ulang database sudah diuji. Restart EXE belum diuji. |
 | P1 | Layout desktop bebas overflow yang mengganggu | BLOCKED · Widget scan 500×540 serta login/chat 900×720 lulus. Uji jendela EXE masih diperlukan. |
 | P1 | Navigasi mouse dan keyboard Windows | BLOCKED · Aksi keyboard dan klik widget lulus. Interaksi EXE native belum diuji. |
 | P1 | Keterbatasan platform terdokumentasi | PASS · Keterangan tersedia di UI dan laporan. |
 | P1 | Identitas dan lokasi data stabil untuk update | PASS · Identitas runner dan path berbasis vendor/produk ditetapkan. Migrasi dua versi adalah lingkup pekerjaan berikutnya. |
-| P1 | Perbedaan hasil Android dan Windows | BLOCKED · Hasil Android tercatat. Perbandingan sampel memerlukan hasil Windows. |
+| P1 | Perbedaan hasil Android dan Windows | PASS · Cavendish menghasilkan `ripe` dan 99,78% di kedua platform. Penolakan serta batas perbandingan terdokumentasi. |
 
 ## Tindak lanjut QC-001
 
 Workflow manual didaftarkan pada `main@9e0c79a` dan dipicu satu kali pada branch fitur di `8f12765`. `main` hanya menerima workflow tersebut. Runner GitHub memakai permission `contents: read`. Run berhenti pada kompilasi TensorFlow Lite dan menghasilkan 0 artefak. [GitHub Actions run](https://github.com/TEGARWK/BananaLens/actions/runs/47788616557)
 
-Perbaikan perlu memasok definisi versi resmi TensorFlow ke target CMake serta menyelesaikan diagnostik MSVC pada deklarasi `Tensor` dan akses ke `Buffer::builder_`, atau memakai revisi upstream terverifikasi yang sudah membangun C API x64 dengan toolchain tersebut. Setelah runtime tersedia, validasi ekspor DLL, inferensi kedua model, startup dan restart EXE, dialog file native, layout desktop, isi ZIP, serta perbandingan sampel Android–Windows. Dispatch tambahan memerlukan persetujuan owner.
+WO-001-R1 memakai TensorFlow Lite C 2.21.0 dari build Windows Google AI Edge. Status run recovery, bukti inferensi, dan sisa validasi desktop tersedia di [laporan WO-001-R1](../WO-001-R1/WO-001-R1_REPORT.md).
