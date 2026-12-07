@@ -11,7 +11,7 @@ Status: `TODO` → `DOING` → `REVIEW` → `DONE` (atau `BLOCKED`).
 | **B — Visi Komputer & AI** | Teman | Dataset, training, ekspor `.tflite`, `labels.txt`, `ChatService` Gemini asli, system prompt, evaluasi | **Tidak** (hanya diserahkan lewat `INTEGRATION_CONTRACT.md`) |
 
 Prinsip: jalur A **tidak menunggu** jalur B. Aplikasi memakai `abstract class` + implementasi **Fake** (berlabel `TODO-INTEGRASI`) sampai artefak jalur B siap, lalu diganti di **Fase 7**.
-Kontrak antarmuka: lihat [INTEGRATION_CONTRACT.md](INTEGRATION_CONTRACT.md).
+Kontrak antarmuka: lihat [INTEGRATION_CONTRACT.md](../specs/INTEGRATION_CONTRACT.md).
 
 ## Jalur A — Aplikasi
 
@@ -64,6 +64,9 @@ Kontrak antarmuka: lihat [INTEGRATION_CONTRACT.md](INTEGRATION_CONTRACT.md).
 
 ### Fase 7 — Integrasi Jalur B (Opsi A: Hybrid MobileNetV3 + SVM via FastAPI)
 Syarat mulai: artefak `baca/svm_pisang_hybrid.pkl` dan kontrak `INTEGRATION_CONTRACT.md` (Opsi A) telah disetujui user.
+
+T-60A–T-60F mencatat integrasi FastAPI sebelumnya. Sejak pemindaian di aplikasi utama beralih ke inferensi on-device, kriteria T-62 mengikuti alur aktif sesuai keputusan 7 Desember 2026.
+
 | ID | Peran | Tugas | Hasil | Skill | Status |
 |---|---|---|---|---|---|
 | T-60A | Backend/AI | Siapkan server Python FastAPI (`backend/main.py` & `backend/requirements.txt`) yang memuat `MobileNetV3Small` + `baca/svm_pisang_hybrid.pkl` dengan endpoint `GET /` (health check) dan `POST /predict` | Server FastAPI lokal siap dijalankan di port `8000` | `api-and-interface-design` | DONE |
@@ -72,8 +75,8 @@ Syarat mulai: artefak `baca/svm_pisang_hybrid.pkl` dan kontrak `INTEGRATION_CONT
 | T-60D | Mobile Engineer | Buat `FastApiScanService` (`lib/services/fastapi_scan_service.dart`) sesuai kontrak `ScanService` (multipart `POST /predict`, timeout 15 dtk, pemetaan ke `ScanSuccess`/`ScanUncertain`/`ScanFailure`) dan hubungkan di `lib/providers/service_providers.dart` | Aplikasi mengirim foto ke FastAPI & memetakan hasil model Hybrid SVM | `incremental-implementation`, `test-driven-development` | DONE |
 | T-60E | Frontend | Tambahkan dialog/sheet Pengaturan IP Server (dengan tombol "Tes Koneksi" & badge Online/Offline) di `ScanScreen` & `ProfileScreen`, serta kartu **"Rincian Probabilitas 4 Kelas SVM"** (progress bar Mentah, Matang, Terlalu Matang, Busuk) di `ResultScreen` | IP dapat diubah langsung dari HP saat demo & grafik 4 kelas SVM tampil dengan tema Fresh/Night Harvest | `frontend-ui-engineering`, taste-skill | DONE |
 | T-60F | QA | Tulis unit test `test/fastapi_scan_service_test.dart` (memakai `MockClient`) dan pastikan seluruh test yang ada tetap hijau + `flutter analyze` bersih | Seluruh 40 test lulus (0 error/warning) | `test-driven-development` | DONE |
-| T-61 | AI/LLM + Mobile | Pasang `GeminiChatService` asli, key dari `.env`, ganti Fake (opsional/terpisah dari SVM) | Chat nyata + fallback error | `security-and-hardening` | BLOCKED (menunggu B-05) |
-| T-62 | QA | Uji end-to-end di emulator/perangkat fisik dengan server FastAPI menyala & skenario server mati | Laporan uji akhir | `test-driven-development` | TODO |
+| T-61 | AI/LLM + Mobile | Verifikasi `GeminiChatService` yang sudah terpasang, key dari `.env`, dan penanganan kegagalan (terpisah dari SVM) | Balasan Gemini nyata dan koneksi gagal ditangani | `security-and-hardening` | DONE |
+| T-62 | QA | Uji end-to-end alur on-device di emulator/perangkat fisik saat online dan offline: pilih foto pisang, lihat hasil klasifikasi, dan cek riwayat lokal | [Laporan uji akhir](../../hasil_testing/LAPORAN_FASE_7.md) | `test-driven-development` | DONE |
 | T-63 | Technical Writer | Laporan, README, panduan demo | Dokumen final | `documentation-and-adrs` | DONE |
 
 ## Jalur B — Visi Komputer & AI (dikerjakan teman, diserahkan ke repo di folder `baca/`)
