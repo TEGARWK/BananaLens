@@ -1,6 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:fruitlens/providers/academic_gemini_provider.dart';
+import 'package:fruitlens/providers/firebase_ai_provider.dart';
 
 import '../../core/constants/app_strings.dart';
 import '../../core/theme/app_colors.dart';
@@ -73,7 +73,7 @@ class _ChatScreenState extends ConsumerState<ChatScreen> {
   @override
   Widget build(BuildContext context) {
     final chatState = ref.watch(chatNotifierProvider);
-    final isAcademic = ref.watch(academicGeminiProvider) != null;
+    final isLive = ref.watch(androidAiTransportProvider) != null;
     final theme = Theme.of(context);
     final harvest = context.harvest;
     final ink = theme.colorScheme.onSurface;
@@ -125,7 +125,7 @@ class _ChatScreenState extends ConsumerState<ChatScreen> {
                   const SizedBox(height: 1),
                   Row(
                     children: [
-                      if (isAcademic) ...[
+                      if (isLive) ...[
                         Container(
                           width: 7,
                           height: 7,
@@ -138,9 +138,7 @@ class _ChatScreenState extends ConsumerState<ChatScreen> {
                       ],
                       Flexible(
                         child: Text(
-                          isAcademic
-                              ? AppStrings.chatAcademic
-                              : AppStrings.chatDemo,
+                          isLive ? AppStrings.chatLive : AppStrings.chatDemo,
                           maxLines: 1,
                           overflow: TextOverflow.ellipsis,
                           style: theme.textTheme.labelSmall?.copyWith(
@@ -183,7 +181,7 @@ class _ChatScreenState extends ConsumerState<ChatScreen> {
           constraints: const BoxConstraints(maxWidth: 840),
           child: Column(
             children: [
-              if (!isAcademic)
+              if (!isLive)
                 Padding(
                   padding: const EdgeInsets.fromLTRB(
                     AppDimens.screenPadding,

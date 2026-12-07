@@ -1,10 +1,12 @@
-import 'package:dio/dio.dart';
-import 'package:flutter/foundation.dart';
+import 'dart:async';
+
+import 'package:fruitlens/core/constants/app_strings.dart';
 import 'package:fruitlens/core/constants/ripeness_recipe_config.dart';
 import 'package:fruitlens/data/models/recipe.dart';
 import 'package:fruitlens/data/models/scan_outcome.dart';
 import 'package:fruitlens/data/repositories/fruit_info_repository.dart';
 import 'package:fruitlens/data/repositories/recipe_repository.dart';
+import 'package:fruitlens/services/firebase_ai_transport.dart';
 import 'package:fruitlens/services/gemini_recipe_service.dart';
 import 'package:fruitlens/services/spk_decision_service.dart';
 
@@ -200,6 +202,9 @@ class RecipeGatingService {
     required RipenessBucket bucket,
     RecipePreference preference = RecipePreference.any,
   }) async {
+    if (outcome.ripenessLabel.trim().toLowerCase() == 'rotten') {
+      return const ScanRecipesResult(fallbackReason: AppStrings.aiDiscardFruit);
+    }
     final fruit = await _fruitRepo.getByLabel(outcome.fruitLabel);
     final fruitId = fruit?.label ?? outcome.fruitLabel;
     final fruitNameId = fruit?.nameId ?? outcome.fruitLabel;
@@ -232,26 +237,19 @@ class RecipeGatingService {
           fallbackReason =
               'Resep pintar belum tersedia saat ini. Menampilkan resep pilihan yang sudah tersimpan.';
         }
-      } on DioException catch (e) {
-        final code = e.response?.statusCode;
-        debugPrint('LiveRecipeGenerator HTTP status: $code');
-        if (code == 429) {
-          fallbackReason =
-              'Layanan resep pintar sedang ramai. Menampilkan resep pilihan yang sudah tersimpan.';
-        } else if (code == 503) {
-          fallbackReason =
-              'Layanan resep pintar sedang sibuk. Menampilkan resep pilihan yang sudah tersimpan.';
-        } else if (code != null) {
-          fallbackReason =
-              'Layanan resep pintar sedang gangguan sementara. Menampilkan resep pilihan.';
-        } else {
-          fallbackReason =
-              'Kamu sedang offline. Menampilkan resep pilihan yang bisa dibuka tanpa internet.';
-        }
+      } on AiFailure catch (error) {
+        fallbackReason = switch (error.kind) {
+          AiFailureKind.offline => AppStrings.recipeAiOffline,
+          AiFailureKind.quota => AppStrings.recipeAiQuota,
+          AiFailureKind.timeout => AppStrings.recipeAiTimeout,
+          AiFailureKind.attestation => AppStrings.recipeAiDevice,
+          AiFailureKind.invalid ||
+          AiFailureKind.unavailable => AppStrings.recipeAiFallback,
+        };
+      } on TimeoutException {
+        fallbackReason = AppStrings.recipeAiTimeout;
       } catch (_) {
-        debugPrint('LiveRecipeGenerator fallback');
-        fallbackReason =
-            'Asisten resep pintar sedang tidak bisa dihubungi. Menampilkan resep pilihan.';
+        fallbackReason = AppStrings.recipeAiFallback;
       }
     }
 
