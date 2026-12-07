@@ -1,4 +1,6 @@
+import 'package:fruitlens/core/constants/app_strings.dart';
 import 'package:image_picker/image_picker.dart';
+import 'package:path/path.dart' as p;
 import 'package:permission_handler/permission_handler.dart';
 
 /// Camera permission state as seen by the UI.
@@ -48,14 +50,24 @@ class PermissionHandlerCameraAccess implements CameraAccess {
 }
 
 class ImagePickerPhotoSource implements PhotoSource {
-  ImagePickerPhotoSource({ImagePicker? picker})
+  ImagePickerPhotoSource({ImagePicker? picker, this.jpegOrPngOnly = false})
     : _picker = picker ?? ImagePicker();
 
   final ImagePicker _picker;
+  final bool jpegOrPngOnly;
 
   @override
   Future<String?> pickFromGallery() async {
     final file = await _picker.pickImage(source: ImageSource.gallery);
+    if (file != null && jpegOrPngOnly) validateDesktopImagePath(file.path);
     return file?.path;
+  }
+
+  /// Windows picks files by path, including paths with spaces or Unicode.
+  static void validateDesktopImagePath(String path) {
+    const supported = {'.jpg', '.jpeg', '.png'};
+    if (!supported.contains(p.extension(path).toLowerCase())) {
+      throw const FormatException(AppStrings.windowsImageFormatError);
+    }
   }
 }

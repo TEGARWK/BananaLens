@@ -5,6 +5,28 @@
 
 ---
 
+## Senin, 7 Desember 2026 — WO-001-R2
+
+- Tangani C4238 khusus target Firebase Auth di MSVC Windows dan pisahkan build probe dari tahap inferensi dalam workflow.
+- Normalisasi path runtime sebelum CMake menghasilkan skrip instalasi Windows.
+- Periksa pola API key dan kredensial privat pada isi paket sebelum membuat ZIP Windows.
+
+---
+
+## Senin, 7 Desember 2026 — WO-001-R1
+
+- Gunakan TensorFlow Lite C 2.21.0 Windows x64 dari Google AI Edge dengan verifikasi hash, PE, ekspor C API, dan lisensi.
+- Perluas probe inferensi isolate dan pemeriksaan ZIP Windows. Workflow feasibility memeriksa startup dari direktori ekstraksi terpisah.
+
+---
+
+## Senin, 7 Desember 2026 — WO-001
+
+- Tambah runner BananaLens Windows x64 dengan pemilih JPEG/PNG, validasi TFLite Banana Gate, SQLite FFI, sesi lokal, resep lokal, dan chat demo berlabel.
+- Siapkan build TensorFlow Lite dari source terverifikasi dan workflow feasibility manual untuk memeriksa inferensi, startup, dan isi ZIP Windows. Status verifikasi dicatat di laporan WO-001.
+
+---
+
 ## Senin, 7 Desember 2026
 
 ### Verifikasi Fase 7

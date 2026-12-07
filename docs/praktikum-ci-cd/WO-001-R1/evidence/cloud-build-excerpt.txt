@@ -1,0 +1,15 @@
+WO-001-R1 GitHub Actions compiler excerpts with runner paths removed
+
+Run 47807876294, a36734c
+CMake Error at firebase_cpp_sdk_windows/CMakeLists.txt:17 (cmake_minimum_required):
+  Compatibility with CMake < 3.5 has been removed from CMake.
+Unable to generate build files
+
+Run 47808846398, 2650c7b
+CMake Deprecation Warning at firebase_cpp_sdk_windows/CMakeLists.txt:17 (cmake_minimum_required):
+  Compatibility with CMake < 3.10 will be removed from a future version of CMake.
+firebase_auth_plugin.cpp(815,36): error C2220: the following warning is treated as an error
+firebase_auth_plugin.cpp(815,36): warning C4238: nonstandard extension used: class rvalue used as lvalue
+firebase_auth_plugin.cpp(1016,54): warning C4238: nonstandard extension used: class rvalue used as lvalue
+firebase_auth_plugin.cpp(1060,36): warning C4238: nonstandard extension used: class rvalue used as lvalue
+Build process failed.

@@ -1,0 +1,5 @@
+GitHub Actions run 47788616557, Windows job 146525020058, commit 8f12765
+Compiler diagnostics with runner paths removed
+
+tensorflow/core/public/release_version.h(30,1): error C1189: #error: "TF_MAJOR_VERSION is not defined!"
+tensorflow/lite/core/model_building.h(139,51): error C2248: 'tflite::model_builder::Buffer::builder_': cannot access private member declared in class 'tflite::model_builder::Buffer'

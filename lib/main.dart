@@ -5,6 +5,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_dotenv/flutter_dotenv.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:fruitlens/app.dart';
+import 'package:fruitlens/core/platform/windows_desktop.dart';
 import 'package:fruitlens/core/theme/theme_controller.dart';
 import 'package:fruitlens/firebase_options.dart';
 import 'package:shared_preferences/shared_preferences.dart';
@@ -14,6 +15,19 @@ Future<void> main() async {
   WidgetsFlutterBinding.ensureInitialized();
   final prefs = await SharedPreferences.getInstance();
 
+  if (!isWindowsDesktop) {
+    await _initializeOnlineServices();
+  }
+
+  runApp(
+    ProviderScope(
+      overrides: [sharedPreferencesProvider.overrideWithValue(prefs)],
+      child: const FruitLensApp(enableSplash: true),
+    ),
+  );
+}
+
+Future<void> _initializeOnlineServices() async {
   try {
     await dotenv.load(fileName: '.env');
   } catch (_) {
@@ -31,11 +45,4 @@ Future<void> main() async {
       name: 'FruitLens',
     );
   }
-
-  runApp(
-    ProviderScope(
-      overrides: [sharedPreferencesProvider.overrideWithValue(prefs)],
-      child: const FruitLensApp(enableSplash: true),
-    ),
-  );
 }

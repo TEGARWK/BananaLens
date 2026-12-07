@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:fruitlens/core/platform/windows_desktop.dart';
 import 'package:go_router/go_router.dart';
 
 import '../../core/constants/app_strings.dart';
@@ -75,6 +76,7 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
     final userProfile = ref.watch(authNotifierProvider).asData?.value;
     final historyAsync = ref.watch(historyListProvider);
     final name = userProfile?.name.split(' ').first ?? 'Sobat Sehat';
+    final desktop = ref.watch(windowsDesktopProvider);
 
     return Scaffold(
       backgroundColor: theme.scaffoldBackgroundColor,
@@ -101,7 +103,7 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
                 HomeHeroScanCard(
                   isBusy: _isBusyGallery,
                   onScanTap: () => context.go('/scan'),
-                  onGalleryTap: _pickFromGallery,
+                  onGalleryTap: desktop ? null : _pickFromGallery,
                 ),
                 const SizedBox(height: AppDimens.s16),
 

@@ -2,6 +2,8 @@ import 'package:camera/camera.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:fruitlens/core/platform/windows_desktop.dart';
+import 'package:fruitlens/ui/screens/windows_scan_screen.dart';
 import 'package:go_router/go_router.dart';
 
 import '../../core/constants/app_strings.dart';
@@ -13,14 +15,25 @@ import '../../providers/scan_notifier.dart';
 import '../../services/camera_access.dart';
 import '../widgets/primary_button.dart';
 
-class ScanScreen extends ConsumerStatefulWidget {
+class ScanScreen extends ConsumerWidget {
   const ScanScreen({super.key});
 
   @override
-  ConsumerState<ScanScreen> createState() => _ScanScreenState();
+  Widget build(BuildContext context, WidgetRef ref) {
+    return ref.watch(windowsDesktopProvider)
+        ? const WindowsScanScreen()
+        : const _CameraScanScreen();
+  }
 }
 
-class _ScanScreenState extends ConsumerState<ScanScreen>
+class _CameraScanScreen extends ConsumerStatefulWidget {
+  const _CameraScanScreen();
+
+  @override
+  ConsumerState<_CameraScanScreen> createState() => _ScanScreenState();
+}
+
+class _ScanScreenState extends ConsumerState<_CameraScanScreen>
     with WidgetsBindingObserver, SingleTickerProviderStateMixin {
   CameraController? _controller;
   List<CameraDescription> _availableCameras = [];

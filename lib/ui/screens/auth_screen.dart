@@ -1,5 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:fruitlens/core/constants/app_strings.dart';
+import 'package:fruitlens/core/platform/windows_desktop.dart';
 import 'package:fruitlens/core/theme/app_dimens.dart';
 import 'package:fruitlens/core/theme/harvest_colors.dart';
 import 'package:fruitlens/providers/auth_providers.dart';
@@ -151,7 +153,7 @@ class _AuthScreenState extends ConsumerState<AuthScreen> {
     );
   }
 
-  Widget _buildFormFields(BuildContext context, bool isLoading) {
+  Widget _buildFormFields(BuildContext context, bool isLoading, bool desktop) {
     final theme = Theme.of(context);
     final harvest = context.harvest;
     return Column(
@@ -248,44 +250,53 @@ class _AuthScreenState extends ConsumerState<AuthScreen> {
                 onPressed: _submit,
               ),
               const SizedBox(height: AppDimens.s12),
-              Row(
-                children: <Widget>[
-                  Expanded(child: Divider(color: harvest.border)),
-                  Padding(
-                    padding: const EdgeInsets.symmetric(
-                      horizontal: AppDimens.s12,
-                    ),
-                    child: Text(
-                      'atau',
-                      style: theme.textTheme.labelSmall?.copyWith(
-                        color: harvest.muted,
-                        fontWeight: FontWeight.w600,
+              if (desktop)
+                Text(
+                  AppStrings.windowsLocalAccount,
+                  style: theme.textTheme.bodySmall,
+                )
+              else ...[
+                Row(
+                  children: <Widget>[
+                    Expanded(child: Divider(color: harvest.border)),
+                    Padding(
+                      padding: const EdgeInsets.symmetric(
+                        horizontal: AppDimens.s12,
+                      ),
+                      child: Text(
+                        'atau',
+                        style: theme.textTheme.labelSmall?.copyWith(
+                          color: harvest.muted,
+                          fontWeight: FontWeight.w600,
+                        ),
                       ),
                     ),
+                    Expanded(child: Divider(color: harvest.border)),
+                  ],
+                ),
+                const SizedBox(height: AppDimens.s12),
+                OutlinedButton.icon(
+                  onPressed: isLoading ? null : _loginWithGoogle,
+                  icon: const _GoogleGMark(),
+                  label: Text(
+                    _isRegister
+                        ? 'Daftar dengan Google'
+                        : 'Masuk dengan Google',
+                    style: theme.textTheme.labelLarge?.copyWith(
+                      color: theme.colorScheme.onSurface,
+                      fontWeight: FontWeight.w700,
+                    ),
                   ),
-                  Expanded(child: Divider(color: harvest.border)),
-                ],
-              ),
-              const SizedBox(height: AppDimens.s12),
-              OutlinedButton.icon(
-                onPressed: isLoading ? null : _loginWithGoogle,
-                icon: const _GoogleGMark(),
-                label: Text(
-                  _isRegister ? 'Daftar dengan Google' : 'Masuk dengan Google',
-                  style: theme.textTheme.labelLarge?.copyWith(
-                    color: theme.colorScheme.onSurface,
-                    fontWeight: FontWeight.w700,
+                  style: OutlinedButton.styleFrom(
+                    backgroundColor: theme.colorScheme.surface,
+                    side: BorderSide(color: harvest.border, width: 1.4),
+                    minimumSize: const Size.fromHeight(48),
+                    shape: RoundedRectangleBorder(
+                      borderRadius: BorderRadius.circular(AppDimens.rButton),
+                    ),
                   ),
                 ),
-                style: OutlinedButton.styleFrom(
-                  backgroundColor: theme.colorScheme.surface,
-                  side: BorderSide(color: harvest.border, width: 1.4),
-                  minimumSize: const Size.fromHeight(48),
-                  shape: RoundedRectangleBorder(
-                    borderRadius: BorderRadius.circular(AppDimens.rButton),
-                  ),
-                ),
-              ),
+              ],
             ],
           ),
         ),
@@ -298,6 +309,7 @@ class _AuthScreenState extends ConsumerState<AuthScreen> {
   @override
   Widget build(BuildContext context) {
     final isLoading = ref.watch(authNotifierProvider).isLoading;
+    final desktop = ref.watch(windowsDesktopProvider);
 
     return Scaffold(
       appBar: AppBar(
@@ -313,50 +325,63 @@ class _AuthScreenState extends ConsumerState<AuthScreen> {
       body: SafeArea(
         child: SingleChildScrollView(
           padding: const EdgeInsets.all(AppDimens.s20),
-          child: Form(
-            key: _formKey,
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.stretch,
-              children: <Widget>[
-                AuthHeader(isRegister: _isRegister),
-                if (_errorMessage != null) ...<Widget>[
-                  const SizedBox(height: AppDimens.s16),
-                  AuthErrorBanner(message: _errorMessage!),
-                ],
-                const SizedBox(height: AppDimens.s20),
-                AnimatedSize(
-                  duration: const Duration(milliseconds: 280),
-                  curve: Curves.easeOutCubic,
-                  alignment: Alignment.topCenter,
-                  child: ClipRect(
-                    child: AnimatedSwitcher(
+          child: Center(
+            child: ConstrainedBox(
+              constraints: BoxConstraints(
+                maxWidth: desktop
+                    ? AppDimens.desktopFormWidth
+                    : double.infinity,
+              ),
+              child: Form(
+                key: _formKey,
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.stretch,
+                  children: <Widget>[
+                    AuthHeader(isRegister: _isRegister),
+                    if (_errorMessage != null) ...<Widget>[
+                      const SizedBox(height: AppDimens.s16),
+                      AuthErrorBanner(message: _errorMessage!),
+                    ],
+                    const SizedBox(height: AppDimens.s20),
+                    AnimatedSize(
                       duration: const Duration(milliseconds: 280),
-                      switchInCurve: Curves.easeOutCubic,
-                      switchOutCurve: Curves.easeInCubic,
-                      transitionBuilder:
-                          (Widget child, Animation<double> animation) {
-                            final isIncoming =
-                                child.key == ValueKey<bool>(_isRegister);
-                            final direction = _isRegister ? 1.0 : -1.0;
-                            final beginOffset = isIncoming
-                                ? Offset(direction, 0)
-                                : Offset(-direction, 0);
-                            return SlideTransition(
-                              position: Tween<Offset>(
-                                begin: beginOffset,
-                                end: Offset.zero,
-                              ).animate(animation),
-                              child: child,
-                            );
-                          },
-                      child: KeyedSubtree(
-                        key: ValueKey<bool>(_isRegister),
-                        child: _buildFormFields(context, isLoading),
+                      curve: Curves.easeOutCubic,
+                      alignment: Alignment.topCenter,
+                      child: ClipRect(
+                        child: AnimatedSwitcher(
+                          duration: const Duration(milliseconds: 280),
+                          switchInCurve: Curves.easeOutCubic,
+                          switchOutCurve: Curves.easeInCubic,
+                          transitionBuilder:
+                              (Widget child, Animation<double> animation) {
+                                final isIncoming =
+                                    child.key == ValueKey<bool>(_isRegister);
+                                final direction = _isRegister ? 1.0 : -1.0;
+                                final beginOffset = isIncoming
+                                    ? Offset(direction, 0)
+                                    : Offset(-direction, 0);
+                                return SlideTransition(
+                                  position: Tween<Offset>(
+                                    begin: beginOffset,
+                                    end: Offset.zero,
+                                  ).animate(animation),
+                                  child: child,
+                                );
+                              },
+                          child: KeyedSubtree(
+                            key: ValueKey<bool>(_isRegister),
+                            child: _buildFormFields(
+                              context,
+                              isLoading,
+                              desktop,
+                            ),
+                          ),
+                        ),
                       ),
                     ),
-                  ),
+                  ],
                 ),
-              ],
+              ),
             ),
           ),
         ),

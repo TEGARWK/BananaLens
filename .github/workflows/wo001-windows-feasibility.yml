@@ -26,6 +26,7 @@ jobs:
           if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
           flutter doctor -v
           cmake --version
+          "BANANALENS_TFLITE_DIR=$env:RUNNER_TEMP/wo001-tflite-verified" >> $env:GITHUB_ENV
           if (Test-Path -LiteralPath '.env') { throw 'Expected a clean checkout without .env.' }
           New-Item -ItemType File -Path '.env' | Out-Null
           flutter pub get --enforce-lockfile
@@ -34,20 +35,54 @@ jobs:
         run: |
           flutter test --no-pub --reporter expanded test/data/windows_sqlite_test.dart
           exit $LASTEXITCODE
-      - name: Build pinned TensorFlow Lite C runtime
+      - name: Restore verified TensorFlow Lite C runtime
+        uses: actions/cache@0057852bfaa89a56745cba8c7296529d2fc39830 # v4
+        with:
+          path: ${{ runner.temp }}/wo001-tflite-verified
+          key: wo001-tflite-2.21.0-win-x64-msvc-vs2022-mt-${{ hashFiles('tool/fetch_windows_tflite.ps1', 'tool/windows_tflite_licenses.json') }}
+      - name: Verify pinned TensorFlow Lite C runtime
         run: |
-          ./tool/build_windows_tflite.ps1 -BuildDirectory "$env:RUNNER_TEMP/wo001-tflite"
+          ./tool/fetch_windows_tflite.ps1 -OutputDirectory $env:BANANALENS_TFLITE_DIR
+          $vswhere = "${env:ProgramFiles(x86)}/Microsoft Visual Studio/Installer/vswhere.exe"
+          $dumpbin = & $vswhere -latest -products '*' -find 'VC\Tools\MSVC\**\bin\Hostx64\x64\dumpbin.exe' |
+            Select-Object -First 1
+          if (-not $dumpbin) { throw 'MSVC dumpbin was not found.' }
+          $imports = & $dumpbin /nologo /dependents "$env:BANANALENS_TFLITE_DIR/libtensorflowlite_c-win.dll"
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          $imports | Set-Content -Encoding ascii "$env:RUNNER_TEMP/wo001-tflite-imports.txt"
+          $imports
+          $dllDependencies = @($imports | Where-Object { $_ -match '^\s+[\w.-]+\.dll\s*$' } |
+            ForEach-Object { $_.Trim() })
+          if ($dllDependencies.Count -ne 1 -or $dllDependencies[0] -ne 'KERNEL32.dll') {
+            throw 'TensorFlow Lite has unexpected imports.'
+          }
+      - name: Build Windows inference probe
+        run: |
+          flutter --verbose build windows --release --no-pub --target tool/windows_native_smoke.dart
+          exit $LASTEXITCODE
       - name: Verify native inference
         run: |
-          flutter build windows --release --no-pub --target tool/windows_native_smoke.dart
+          $nonBanana = "$env:RUNNER_TEMP/grace_hopper.jpg"
+          $fixture = 'https://raw.githubusercontent.com/tensorflow/tensorflow/a481b10260dfdf833a1b16007eead49c1d7febf3/tensorflow/examples/label_image/data/grace_hopper.jpg'
+          curl.exe --fail --silent --show-error --location --retry 2 --output $nonBanana $fixture
           if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          if ((Get-FileHash -LiteralPath $nonBanana).Hash -ne 'A8CA6D734765703B09728AB47FE59F473D93AE3967FC24C7C0288C3C7ADB7130') {
+            throw 'Non-banana fixture checksum mismatch.'
+          }
+          $knownBanana = "$env:RUNNER_TEMP/cavendish.jpg"
+          $cavendish = 'https://upload.wikimedia.org/wikipedia/commons/8/8a/Banana-Single.jpg'
+          curl.exe --fail --silent --show-error --location --retry 2 --user-agent 'BananaLens QA/1.0 (github.com/TEGARWK/BananaLens)' --output $knownBanana $cavendish
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          if ((Get-FileHash -LiteralPath $knownBanana).Hash -ne 'FE23C58652B3DA3471FD86BF333AA27B45F2D9238AD03B42F4DFC795ACF3954C') {
+            throw 'Cavendish fixture checksum mismatch.'
+          }
           $exe = (Resolve-Path 'build/windows/x64/runner/Release/BananaLens.exe').Path
           $evidence = "$env:RUNNER_TEMP/wo001-native.json"
-          $arguments = ('"{0}"' -f $env:GITHUB_WORKSPACE), ('"{0}"' -f $evidence)
+          $arguments = @($env:GITHUB_WORKSPACE, $evidence, $nonBanana, $knownBanana) | ForEach-Object { '"{0}"' -f $_ }
           $probe = Start-Process -FilePath $exe -ArgumentList $arguments -WindowStyle Hidden -PassThru
           try {
-            if (-not $probe.WaitForExit(60000)) { throw 'Native inference probe timed out.' }
-            if (Test-Path -LiteralPath $evidence) { Get-Content -LiteralPath $evidence }
+            if (-not $probe.WaitForExit(120000)) { throw 'Native inference probe timed out.' }
+            Get-Content -LiteralPath $evidence
             if ($probe.ExitCode -ne 0) { throw 'Native inference probe failed.' }
           } finally {
             if (-not $probe.HasExited) { Stop-Process -Id $probe.Id }
@@ -55,12 +90,13 @@ jobs:
           }
       - name: Build Windows release
         run: |
-          flutter build windows --release --no-pub
+          flutter --verbose build windows --release --no-pub
           exit $LASTEXITCODE
       - name: Check release bundle and startup
         run: |
           ./tool/package_windows_feasibility.ps1 -OutputDirectory "$env:RUNNER_TEMP/wo001-package"
           Copy-Item -LiteralPath "$env:RUNNER_TEMP/wo001-native.json" -Destination "$env:RUNNER_TEMP/wo001-package"
+          Copy-Item -LiteralPath "$env:RUNNER_TEMP/wo001-tflite-imports.txt" -Destination "$env:RUNNER_TEMP/wo001-package"
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
           name: BananaLens-WO001-windows-x64

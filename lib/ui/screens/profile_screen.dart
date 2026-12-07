@@ -1,5 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:fruitlens/core/constants/app_strings.dart';
+import 'package:fruitlens/core/platform/windows_desktop.dart';
 import 'package:fruitlens/core/theme/app_dimens.dart';
 import 'package:fruitlens/core/theme/harvest_colors.dart';
 import 'package:fruitlens/core/theme/theme_controller.dart';
@@ -25,6 +27,7 @@ class ProfileScreen extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     final authAsync = ref.watch(authNotifierProvider);
     final themeMode = ref.watch(themeControllerProvider);
+    final desktop = ref.watch(windowsDesktopProvider);
 
     return Scaffold(
       appBar: const FruitLensAppBar(
@@ -39,8 +42,13 @@ class ProfileScreen extends ConsumerWidget {
             onPressed: () => ref.invalidate(authNotifierProvider),
           ),
         ),
-        data: (user) =>
-            _buildContent(context, ref, user: user, themeMode: themeMode),
+        data: (user) => _buildContent(
+          context,
+          ref,
+          user: user,
+          themeMode: themeMode,
+          desktop: desktop,
+        ),
       ),
     );
   }
@@ -50,6 +58,7 @@ class ProfileScreen extends ConsumerWidget {
     WidgetRef ref, {
     required UserProfile? user,
     required ThemeMode themeMode,
+    required bool desktop,
   }) {
     final accountSubtitle = user == null
         ? 'Masuk untuk atur tujuan & alergi buah'
@@ -93,8 +102,10 @@ class ProfileScreen extends ConsumerWidget {
       ProfileMenuItem(
         icon: Icons.memory_rounded,
         title: 'Engine AI On-Device',
-        subtitle: 'TFLite MobileNetV3 + SVM · Google ML Kit',
-        onTap: () => _showInfoModal(context, isEngine: true),
+        subtitle: desktop
+            ? AppStrings.windowsScanEngine
+            : 'TFLite MobileNetV3 + SVM · Google ML Kit',
+        onTap: () => _showInfoModal(context, isEngine: true, desktop: desktop),
       ),
       ProfileMenuItem(
         icon: Icons.menu_book_outlined,
@@ -124,6 +135,11 @@ class ProfileScreen extends ConsumerWidget {
             user: user,
             onLoginDemo: () => _loginDemoAccount(context, ref),
           ),
+          if (desktop)
+            const Padding(
+              padding: EdgeInsets.only(top: AppDimens.s12),
+              child: Text(AppStrings.windowsLocalAccount),
+            ),
           const SizedBox(height: AppDimens.s16),
           const ProfileHistoryCard(),
           const SizedBox(height: AppDimens.s20),
@@ -250,7 +266,11 @@ class ProfileScreen extends ConsumerWidget {
     }
   }
 
-  void _showInfoModal(BuildContext context, {required bool isEngine}) {
+  void _showInfoModal(
+    BuildContext context, {
+    required bool isEngine,
+    bool desktop = false,
+  }) {
     final theme = Theme.of(context);
     final harvest = context.harvest;
 
@@ -299,9 +319,11 @@ class ProfileScreen extends ConsumerWidget {
               ),
               const SizedBox(height: AppDimens.s8),
               if (isEngine) ...[
-                const _ModalSpecRow(
+                _ModalSpecRow(
                   label: 'DETEKSI OBJEK',
-                  value: 'Google ML Kit Image Labeling',
+                  value: desktop
+                      ? AppStrings.windowsObjectDetection
+                      : 'Google ML Kit Image Labeling',
                 ),
                 const SizedBox(height: AppDimens.s8),
                 const _ModalSpecRow(

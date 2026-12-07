@@ -1,5 +1,6 @@
 import 'package:flutter_dotenv/flutter_dotenv.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:fruitlens/core/platform/windows_desktop.dart';
 import 'package:fruitlens/data/models/recipe.dart';
 import 'package:fruitlens/data/models/scan_outcome.dart';
 import 'package:fruitlens/providers/service_providers.dart';
@@ -48,6 +49,7 @@ class ScanRecipesArgs {
 /// Returns `null` when GEMINI_API_KEY is absent (e.g. offline/test harness),
 /// causing [RecipeGatingService] to fall back cleanly to local backup recipes.
 final liveRecipeGeneratorProvider = Provider<LiveRecipeGenerator?>((ref) {
+  if (ref.watch(windowsDesktopProvider)) return null;
   final geminiKey = dotenv.isInitialized ? dotenv.env['GEMINI_API_KEY'] : null;
   final modelName = dotenv.isInitialized ? dotenv.env['GEMINI_MODEL'] : null;
   if (geminiKey != null && geminiKey.trim().isNotEmpty) {
