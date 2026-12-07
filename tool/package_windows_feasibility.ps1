@@ -35,6 +35,13 @@ if (-not ($files | Where-Object Name -Like '*sqlite*.dll')) {
 if ($files | Where-Object Name -Match '^(\.env(?:\..*)?|key\.properties|.*\.(?:jks|keystore|p12|pfx))$') {
     throw 'Build bundle contains a forbidden configuration or key file.'
 }
+$credentialPattern = 'AIza[0-9A-Za-z_-]{35}|-----BEGIN (?:[A-Z]+ )*PRIVATE KEY-----|github_pat_[0-9A-Za-z_]{30,}|gh[opurs]_[0-9A-Za-z]{30,}'
+foreach ($file in $files) {
+    $content = [Text.Encoding]::Latin1.GetString([IO.File]::ReadAllBytes($file.FullName))
+    if ($content -cmatch $credentialPattern) {
+        throw "Potential API key or private credential in bundle file: $($file.Name)"
+    }
+}
 $runtimeHash = (Get-FileHash "$release/blobs/libtensorflowlite_c-win.dll").Hash
 if (-not (Select-String -LiteralPath "$release/blobs/PROVENANCE.txt" -SimpleMatch -Quiet "DLL SHA-256: $runtimeHash")) {
     throw 'Bundled TensorFlow Lite DLL does not match its provenance.'

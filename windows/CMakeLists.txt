@@ -86,6 +86,11 @@ set(CMAKE_POLICY_VERSION_MINIMUM 3.5)
 include(flutter/generated_plugins.cmake)
 unset(CMAKE_POLICY_VERSION_MINIMUM)
 
+# firebase_auth 5.7.0 takes the address of temporary OAuth providers.
+# The offline Windows app never calls these methods, but links the plugin.
+if(MSVC AND TARGET firebase_auth_plugin)
+  target_compile_options(firebase_auth_plugin PRIVATE /wd4238)
+endif()
 
 # === Installation ===
 # Support files are copied into place next to the executable, so that it can

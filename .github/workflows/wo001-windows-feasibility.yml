@@ -56,6 +56,10 @@ jobs:
           if ($dllDependencies.Count -ne 1 -or $dllDependencies[0] -ne 'KERNEL32.dll') {
             throw 'TensorFlow Lite has unexpected imports.'
           }
+      - name: Build Windows inference probe
+        run: |
+          flutter build windows --release --no-pub --target tool/windows_native_smoke.dart
+          exit $LASTEXITCODE
       - name: Verify native inference
         run: |
           $nonBanana = "$env:RUNNER_TEMP/grace_hopper.jpg"
@@ -72,8 +76,6 @@ jobs:
           if ((Get-FileHash -LiteralPath $knownBanana).Hash -ne 'FE23C58652B3DA3471FD86BF333AA27B45F2D9238AD03B42F4DFC795ACF3954C') {
             throw 'Cavendish fixture checksum mismatch.'
           }
-          flutter build windows --release --no-pub --target tool/windows_native_smoke.dart
-          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
           $exe = (Resolve-Path 'build/windows/x64/runner/Release/BananaLens.exe').Path
           $evidence = "$env:RUNNER_TEMP/wo001-native.json"
           $arguments = @($env:GITHUB_WORKSPACE, $evidence, $nonBanana, $knownBanana) | ForEach-Object { '"{0}"' -f $_ }

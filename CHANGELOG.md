@@ -5,6 +5,13 @@
 
 ---
 
+## Senin, 7 Desember 2026 — WO-001-R2
+
+- Tangani C4238 khusus target Firebase Auth di MSVC Windows dan pisahkan build probe dari tahap inferensi dalam workflow.
+- Periksa pola API key dan kredensial privat pada isi paket sebelum membuat ZIP Windows.
+
+---
+
 ## Senin, 7 Desember 2026 — WO-001-R1
 
 - Gunakan TensorFlow Lite C 2.21.0 Windows x64 dari Google AI Edge dengan verifikasi hash, PE, ekspor C API, dan lisensi.
