@@ -9,5 +9,5 @@
 ## Google Sign-In dan regresi
 
 1. Cek provider **Google** di Firebase Authentication dan status OAuth consent untuk akun QA. Gunakan APK kandidat dengan sertifikat owner, lalu coba Google Sign-In. Bila gagal, catat tahap kegagalan, kode yang tampil dan apakah pemilih akun sempat muncul. Tahan publikasi sampai login nyata lulus. [Google Sign-In Android](https://firebase.google.com/docs/auth/android/google-signin) · [Diagnosis plugin Flutter Android](https://pub.dev/packages/google_sign_in_android)
-2. Ulangi scan, buka riwayat, dan restart sebagai regresi. Final QC-002 mencatat riwayat **PASS**. Konfirmasi sinkronisasi Firestore melalui akun QA jika termasuk pengujian yang diizinkan.
+2. Dengan akun QA, uji login email/password, pindai pisang dari kamera dan galeri, lalu pastikan riwayat dan foto masih terbuka setelah restart. Final QC-002 mencatat riwayat **PASS**. Konfirmasi sinkronisasi Firestore melalui akun QA jika termasuk pengujian yang diizinkan.
 3. Konfirmasi pencabutan key Gemini privat lama, penggantian password keystore yang pernah terlihat, dan backup keystore yang aman. Pertahankan private key dan sertifikat signing yang sama. Jangan mengirim nilai password atau token.

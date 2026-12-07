@@ -1,0 +1,11 @@
+{
+  "signedInstall": "PASS",
+  "startup": "PASS",
+  "nativeFirebaseInitializationObserved": false,
+  "googleControl": "PASS",
+  "googleAccountSelected": false,
+  "accountPromptObserved": false,
+  "appReportedCancellation": false,
+  "appReportedConfigurationError": false,
+  "appReportedGenericGoogleError": true
+}

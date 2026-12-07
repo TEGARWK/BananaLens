@@ -21,3 +21,5 @@ flowchart LR
 ```
 
 Contoh input untuk QA adalah “Bagaimana menyimpan pisang matang?” dan permintaan resep minuman dari hasil scan matang. Output tes fixture hanya membuktikan parsing dan integrasi kode. Respons Gemini asli, screenshot console App Check, chatbot dan resep live menunggu sesi release dengan token valid. Bukti riwayat owner berasal dari Final QC-002 terbaru dan dilaporkan terpisah dari tes regresi. [Hasil pengujian](WO-002A_TEST_RESULTS.md)
+
+Screenshot startup APK release tersedia di `evidence/signed-login.png`. Screenshot memperlihatkan layar masuk dan tombol Google pada emulator QA. [Screenshot startup](evidence/signed-login.png)
