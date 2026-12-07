@@ -1,0 +1,12 @@
+{
+  "status": "PASS",
+  "checkedFiles": 35,
+  "abis": [
+    "arm64-v8a",
+    "armeabi-v7a",
+    "x86_64"
+  ],
+  "noEnvAsset": true,
+  "exactLocalGeminiKeyCheck": true,
+  "type": "release AOT intermediates without APK signing"
+}

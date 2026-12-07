@@ -1,0 +1,3 @@
+Task: :app:verifyReleaseSigning
+Expected result: failure without local or CI signing configuration
+> Android release signing is required. Missing signing fields: storeFile, storePassword, keyPassword, keyAlias. Set android/key.properties or the ANDROID_* signing environment variables.

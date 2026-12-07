@@ -1,0 +1,18 @@
+{
+  "sha256": "DCF42F6E77865E02A6D28029B3AE1641ECDEE5052B2D19B76FD898E5BCD2FA4F",
+  "packageType": "Android debug",
+  "noPrivateSigningFiles": true,
+  "noEnvAsset": true,
+  "exactLocalGeminiKeyCheck": true,
+  "embeddedModelsAndRecipes": [
+    "assets/flutter_assets/assets/data/recipes.json",
+    "assets/flutter_assets/assets/models/imagenet_banana_gate.tflite",
+    "assets/flutter_assets/assets/models/mobilenet_v3_extractor.tflite"
+  ],
+  "applicationId": "com.fruitlens.fruitlens",
+  "versionName": "1.0.0",
+  "versionCode": 1,
+  "minSdk": 26,
+  "observedCertificateSubject": "C=US, O=Android, CN=Android Debug",
+  "zipalign": "PASS"
+}

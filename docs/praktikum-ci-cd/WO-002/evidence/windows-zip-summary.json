@@ -1,0 +1,21 @@
+{
+  "zip": "BananaLens-Windows-x64-feasibility.zip",
+  "bytes": 34545771,
+  "sha256": "FE945000C68F0CF387437EC35CCF438428878E250AC43C107113810A0455647C",
+  "filesVerified": 60,
+  "credentialPatternScan": "PASS",
+  "coreFiles": [
+    "BananaLens.exe",
+    "dartjni.dll",
+    "file_selector_windows_plugin.dll",
+    "flutter_windows.dll",
+    "permission_handler_windows_plugin.dll",
+    "sqlite3.dll",
+    "blobs/libtensorflowlite_c-win.dll",
+    "blobs/LICENSE",
+    "data/app.so",
+    "data/icudtl.dat",
+    "data/flutter_assets/assets/models/imagenet_banana_gate.tflite",
+    "data/flutter_assets/assets/models/mobilenet_v3_extractor.tflite"
+  ]
+}

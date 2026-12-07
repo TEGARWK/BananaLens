@@ -10,6 +10,7 @@
 - Siapkan signing release Android yang menolak konfigurasi kosong dan alias debug, dengan template lokal dan input environment untuk CI.
 - Lepas aset `.env` dari build. Distribusi memakai resep lokal dan chat demo. Mode akademik Windows debug membaca key hanya dari environment proses.
 - Batasi cleartext ke Android debug dan hapus izin gabungan yang tidak dipakai oleh scan foto.
+- Selaraskan metadata Windows FileVersion dan ProductVersion ke format empat komponen tanpa menaikkan versi aplikasi.
 
 ---
 
