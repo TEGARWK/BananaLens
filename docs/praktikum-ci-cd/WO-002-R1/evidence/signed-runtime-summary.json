@@ -1,0 +1,29 @@
+{
+  "newQaEmulator": true,
+  "apkInstall": "PASS",
+  "visibleAppStartup": "PASS",
+  "loginFormVisible": true,
+  "googleSignInControlVisible": true,
+  "onboardingPreferencePersisted": true,
+  "appLabels": [
+    "atau",
+    "EMAIL",
+    "G\nMasuk dengan Google",
+    "KATA SANDI",
+    "Lanjutkan pemantauan kematangan pisang dan nutrisi harianmu.",
+    "Lupa kata sandi?",
+    "Masuk",
+    "MASUK // BANANALENS",
+    "Masuk ke BananaLens",
+    "Selamat Datang"
+  ],
+  "launchResult": [
+    "Starting: Intent { cmp=com.fruitlens.fruitlens/.MainActivity }",
+    "Status: ok",
+    "LaunchState: COLD",
+    "Activity: com.fruitlens.fruitlens/.MainActivity",
+    "TotalTime: 7612",
+    "WaitTime: 7634",
+    "Complete"
+  ]
+}
