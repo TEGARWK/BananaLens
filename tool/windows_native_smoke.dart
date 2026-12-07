@@ -14,7 +14,7 @@ import 'package:tflite_flutter/tflite_flutter.dart';
 /// the application that will be distributed.
 Future<void> main(List<String> args) async {
   WidgetsFlutterBinding.ensureInitialized();
-  if (!Platform.isWindows || args.length != 3) exit(2);
+  if (!Platform.isWindows || args.length != 4) exit(2);
 
   final report = <String, Object?>{};
   var code = 0;
@@ -25,7 +25,11 @@ Future<void> main(List<String> args) async {
     ]) {
       report[p.basename(asset)] = await _invokeBundledModel(asset);
     }
-    report['samples'] = await _scanSamples(args.first, args[2]);
+    final samples = await _scanSamples(args.first, args[2], args[3]);
+    report['samples'] = samples;
+    if (samples.values.every((result) => result is! Map)) {
+      throw StateError('No banana sample completed the full pipeline.');
+    }
   } catch (error) {
     report['failure'] = error.toString();
     code = 1;
@@ -39,6 +43,7 @@ Future<void> main(List<String> args) async {
 Future<Map<String, Object?>> _scanSamples(
   String workspace,
   String nonBananaPhoto,
+  String knownBananaPhoto,
 ) async {
   final scanner = OnDeviceScanService(useMlKit: false);
   final scratch = await Directory.systemTemp.createTemp('uji BananaLens é ');
@@ -49,6 +54,7 @@ Future<Map<String, Object?>> _scanSamples(
       'baca/foto_uji/04_kuning_latar_putih_2253_matang.jpg',
       'baca/foto_uji/06_kuning_bintik_latar_putih_2254_busuk.jpg',
       'baca/foto_uji/05_hitam_latar_putih_2254_busuk.png',
+      knownBananaPhoto,
       nonBananaPhoto,
     ];
     for (final sample in samples) {
@@ -68,11 +74,6 @@ Future<Map<String, Object?>> _scanSamples(
         ScanUncertain() => 'uncertain',
         ScanFailure() => throw StateError('Sample inference failed for $name.'),
       };
-    }
-    if (results.values.every((result) => result is! Map)) {
-      throw StateError(
-        'No banana sample completed the full pipeline: $results',
-      );
     }
     final corrupt = await File(
       p.join(scratch.path, 'rusak.jpg'),

@@ -65,11 +65,18 @@ jobs:
           if ((Get-FileHash -LiteralPath $nonBanana).Hash -ne 'A8CA6D734765703B09728AB47FE59F473D93AE3967FC24C7C0288C3C7ADB7130') {
             throw 'Non-banana fixture checksum mismatch.'
           }
+          $knownBanana = "$env:RUNNER_TEMP/cavendish.jpg"
+          $cavendish = 'https://upload.wikimedia.org/wikipedia/commons/8/8a/Banana-Single.jpg'
+          curl.exe --fail --silent --show-error --location --retry 2 --user-agent 'BananaLens QA/1.0 (github.com/TEGARWK/BananaLens)' --output $knownBanana $cavendish
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          if ((Get-FileHash -LiteralPath $knownBanana).Hash -ne 'FE23C58652B3DA3471FD86BF333AA27B45F2D9238AD03B42F4DFC795ACF3954C') {
+            throw 'Cavendish fixture checksum mismatch.'
+          }
           flutter build windows --release --no-pub --target tool/windows_native_smoke.dart
           if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
           $exe = (Resolve-Path 'build/windows/x64/runner/Release/BananaLens.exe').Path
           $evidence = "$env:RUNNER_TEMP/wo001-native.json"
-          $arguments = @($env:GITHUB_WORKSPACE, $evidence, $nonBanana) | ForEach-Object { '"{0}"' -f $_ }
+          $arguments = @($env:GITHUB_WORKSPACE, $evidence, $nonBanana, $knownBanana) | ForEach-Object { '"{0}"' -f $_ }
           $probe = Start-Process -FilePath $exe -ArgumentList $arguments -WindowStyle Hidden -PassThru
           try {
             if (-not $probe.WaitForExit(120000)) { throw 'Native inference probe timed out.' }
