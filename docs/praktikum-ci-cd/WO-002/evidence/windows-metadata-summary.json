@@ -1,0 +1,9 @@
+{
+  "file": "BananaLens.exe",
+  "product": "BananaLens",
+  "vendor": "TEGARWK",
+  "fileVersion": "1.0.0.1",
+  "productVersion": "1.0.0.1",
+  "nativeRuntimeSha256": "44D5D07FEF8A4D5B7C58B8E8B283EC1E900081EB60464EE7ED96A18B662C1476",
+  "exactLocalGeminiKeyCheck": true
+}

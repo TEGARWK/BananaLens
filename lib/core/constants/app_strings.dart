@@ -11,8 +11,9 @@ abstract final class AppStrings {
       'Pindai gagal. Pastikan paket BananaLens diekstrak lengkap, lalu coba lagi.';
   static const windowsLocalAccount =
       'Akun dan riwayat tersimpan di komputer ini. Masuk dengan Google dan sinkronisasi cloud tidak tersedia.';
-  static const windowsChatDemo = 'DEMO OFFLINE';
-  static const windowsChatDemoDescription =
+  static const chatDemo = 'DEMO OFFLINE';
+  static const chatAcademic = 'GEMINI AI · MODE AKADEMIK';
+  static const chatDemoDescription =
       'Jawaban contoh tersedia tanpa koneksi Gemini.';
   static const windowsScanEngine = 'TFLite Banana Gate + MobileNetV3 + SVM';
   static const windowsObjectDetection = 'TFLite Banana Gate';

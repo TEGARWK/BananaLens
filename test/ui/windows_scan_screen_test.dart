@@ -117,8 +117,8 @@ void main() {
 
     await tester.pumpWidget(desktop(const ChatScreen()));
     await tester.pumpAndSettle();
-    expect(find.text(AppStrings.windowsChatDemo), findsOneWidget);
-    expect(find.text(AppStrings.windowsChatDemoDescription), findsOneWidget);
+    expect(find.text(AppStrings.chatDemo), findsOneWidget);
+    expect(find.text(AppStrings.chatDemoDescription), findsOneWidget);
     expect(tester.takeException(), isNull);
   });
 }

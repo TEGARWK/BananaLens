@@ -1,0 +1,10 @@
+{
+  "chat": {
+    "status": "PASS",
+    "responseCharacters": 428
+  },
+  "recipe": {
+    "status": "FAIL",
+    "httpStatus": 404
+  }
+}

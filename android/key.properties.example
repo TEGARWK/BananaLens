@@ -1,0 +1,5 @@
+# Use forward slashes on Windows. Keep key.properties local.
+storeFile=C:/path/to/outside-repo/bananalens-release.jks
+storePassword=YOUR_KEYSTORE_PASSWORD
+keyAlias=bananalens-release
+keyPassword=YOUR_KEY_PASSWORD

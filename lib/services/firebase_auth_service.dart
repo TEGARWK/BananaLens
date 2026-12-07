@@ -1,5 +1,4 @@
 import 'package:firebase_auth/firebase_auth.dart' as fb;
-import 'package:flutter_dotenv/flutter_dotenv.dart';
 import 'package:fruitlens/data/models/user_profile.dart';
 import 'package:fruitlens/services/auth_service.dart';
 import 'package:google_sign_in/google_sign_in.dart';
@@ -91,13 +90,11 @@ class FirebaseAuthService implements AuthService {
     try {
       final googleSignIn = GoogleSignIn.instance;
       if (!_googleInitialized) {
-        final webClientId = dotenv.isInitialized
-            ? dotenv.env['GOOGLE_WEB_CLIENT_ID']?.trim()
-            : null;
+        final webClientId = const String.fromEnvironment(
+          'GOOGLE_WEB_CLIENT_ID',
+        ).trim();
         await googleSignIn.initialize(
-          serverClientId: (webClientId != null && webClientId.isNotEmpty)
-              ? webClientId
-              : null,
+          serverClientId: webClientId.isEmpty ? null : webClientId,
         );
         _googleInitialized = true;
       }

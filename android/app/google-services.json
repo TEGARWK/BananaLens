@@ -14,6 +14,14 @@
       },
       "oauth_client": [
         {
+          "client_id": "551802712440-ijrcbv5akvi5egji189lq40pj6une069.apps.googleusercontent.com",
+          "client_type": 1,
+          "android_info": {
+            "package_name": "com.fruitlens.fruitlens",
+            "certificate_hash": "230de9f094066178982535bd31c48d4a6d40e512"
+          }
+        },
+        {
           "client_id": "551802712440-3ijrr5s291jkcgs7tnftaknej6ij1fm8.apps.googleusercontent.com",
           "client_type": 3
         }

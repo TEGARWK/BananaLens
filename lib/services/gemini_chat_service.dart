@@ -54,7 +54,7 @@ ATURAN PERCAKAPAN & GAYA BAHASA:
   }) async {
     if (_apiKey.trim().isEmpty) {
       throw const ChatFailure(
-        'Kunci API Gemini belum dikonfigurasi. Periksa file .env Anda.',
+        'Kunci API Gemini belum dikonfigurasi untuk sesi akademik.',
       );
     }
 
@@ -98,9 +98,9 @@ ATURAN PERCAKAPAN & GAYA BAHASA:
       return text;
     } on ChatFailure {
       rethrow;
-    } catch (e) {
-      throw ChatFailure(
-        'Gagal berkomunikasi dengan Gemini: ${e.toString().replaceAll("Exception: ", "")}',
+    } catch (_) {
+      throw const ChatFailure(
+        'Gagal berkomunikasi dengan Gemini. Coba lagi sebentar.',
       );
     }
   }

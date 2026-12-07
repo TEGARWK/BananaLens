@@ -1,9 +1,9 @@
 import 'package:firebase_core/firebase_core.dart';
-import 'package:flutter_dotenv/flutter_dotenv.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:fruitlens/core/platform/windows_desktop.dart';
 import 'package:fruitlens/data/repositories/fruit_info_repository.dart';
 import 'package:fruitlens/data/repositories/recipe_repository.dart';
+import 'package:fruitlens/providers/academic_gemini_provider.dart';
 import 'package:fruitlens/services/chat_service.dart';
 import 'package:fruitlens/services/fake_chat_service.dart';
 import 'package:fruitlens/services/firestore_sync_service.dart';
@@ -28,18 +28,9 @@ final cloudSyncServiceProvider = Provider<CloudSyncService>((ref) {
 });
 
 final chatServiceProvider = Provider<ChatService>((ref) {
-  if (ref.watch(windowsDesktopProvider)) return FakeChatService();
-  final geminiKey = dotenv.isInitialized ? dotenv.env['GEMINI_API_KEY'] : null;
-  final modelName = dotenv.isInitialized ? dotenv.env['GEMINI_MODEL'] : null;
-  if (geminiKey != null && geminiKey.trim().isNotEmpty) {
-    return GeminiChatService(
-      apiKey: geminiKey.trim(),
-      modelName: modelName?.trim().isNotEmpty == true
-          ? modelName!.trim()
-          : 'gemini-3.5-flash-lite',
-    );
-  }
-  return FakeChatService();
+  final config = ref.watch(academicGeminiProvider);
+  if (config == null) return FakeChatService();
+  return GeminiChatService(apiKey: config.apiKey, modelName: config.modelName);
 });
 
 final fruitInfoRepositoryProvider = Provider<FruitInfoRepository>(

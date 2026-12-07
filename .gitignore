@@ -48,6 +48,15 @@ app.*.map.json
 .env
 .env.*
 !.env.example
+*.jks
+*.keystore
+*.p12
+*.pfx
+key.properties
+*service-account*.json
+*service_account*.json
+*firebase-adminsdk*.json
+*.signing.tmp
 
 .venv/
 

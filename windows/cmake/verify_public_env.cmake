@@ -1,7 +1,0 @@
-if(NOT EXISTS "${ENV_FILE}")
-  message(FATAL_ERROR "Create an empty .env in a clean Windows build workspace.")
-endif()
-file(SIZE "${ENV_FILE}" ENV_SIZE)
-if(NOT ENV_SIZE EQUAL 0)
-  message(FATAL_ERROR "Windows builds require a zero-byte .env. Use a clean build workspace.")
-endif()
