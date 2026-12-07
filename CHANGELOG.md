@@ -5,6 +5,13 @@
 
 ---
 
+## Senin, 7 Desember 2026 — WO-001-R1
+
+- Gunakan TensorFlow Lite C 2.21.0 Windows x64 dari Google AI Edge dengan verifikasi hash, PE, ekspor C API, dan lisensi.
+- Perluas probe inferensi isolate dan pemeriksaan ZIP Windows. Workflow feasibility memeriksa startup dari direktori ekstraksi terpisah.
+
+---
+
 ## Senin, 7 Desember 2026 — WO-001
 
 - Tambah runner BananaLens Windows x64 dengan pemilih JPEG/PNG, validasi TFLite Banana Gate, SQLite FFI, sesi lokal, resep lokal, dan chat demo berlabel.

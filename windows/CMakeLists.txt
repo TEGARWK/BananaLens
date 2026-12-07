@@ -81,7 +81,10 @@ add_subdirectory("runner")
 
 # Generated plugin build rules, which manage building the plugins and adding
 # them to the application.
+# Firebase's bundled C++ SDK declares a policy version below CMake 4's floor.
+set(CMAKE_POLICY_VERSION_MINIMUM 3.5)
 include(flutter/generated_plugins.cmake)
+unset(CMAKE_POLICY_VERSION_MINIMUM)
 
 
 # === Installation ===
