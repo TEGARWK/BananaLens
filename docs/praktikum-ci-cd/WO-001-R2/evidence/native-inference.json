@@ -1,0 +1,44 @@
+{
+  "imagenet_banana_gate.tflite": {
+    "status": "PASS: allocation, two isolate invocations, disposal",
+    "inputShape": [
+      1,
+      224,
+      224,
+      3
+    ],
+    "inputType": "uint8",
+    "outputShape": [
+      1,
+      1000
+    ],
+    "outputType": "uint8"
+  },
+  "mobilenet_v3_extractor.tflite": {
+    "status": "PASS: allocation, two isolate invocations, disposal",
+    "inputShape": [
+      1,
+      224,
+      224,
+      3
+    ],
+    "inputType": "float32",
+    "outputShape": [
+      1,
+      576
+    ],
+    "outputType": "float32"
+  },
+  "samples": {
+    "01_hijau_terpal_biru_2252_busuk.jpg": "uncertain",
+    "04_kuning_latar_putih_2253_matang.jpg": "uncertain",
+    "06_kuning_bintik_latar_putih_2254_busuk.jpg": "uncertain",
+    "05_hitam_latar_putih_2254_busuk.png": "uncertain",
+    "cavendish.jpg": {
+      "ripeness": "ripe",
+      "confidence": 0.9977964786847981
+    },
+    "grace_hopper.jpg": "uncertain",
+    "corrupt": "PASS: unreadable"
+  }
+}

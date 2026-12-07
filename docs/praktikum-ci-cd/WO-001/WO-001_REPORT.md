@@ -2,7 +2,7 @@
 
 **Baseline** `main@2b55c50` · **Branch** `feature/ci-cd-windows` · **Tanggal** 7 Desember 2026
 
-**Status saat WO-001 ditutup** PARTIALLY COMPLETED · 9 dari 21 kriteria lulus. **Setelah WO-001-R1** 13 dari 21 lulus. QC-001 masih terbuka. [Laporan recovery](../WO-001-R1/WO-001-R1_REPORT.md)
+**Status saat WO-001 ditutup** PARTIALLY COMPLETED · 9 dari 21 kriteria lulus. **Setelah WO-001-R1** 13/21. **Setelah WO-001-R2** 16/21 (P0 13/15, P1 3/6). Lima pemeriksaan GUI owner berstatus NOT RUN. [Laporan R2](../WO-001-R2/WO-001-R2_REPORT.md)
 
 ## Ringkasan
 
@@ -41,22 +41,22 @@ Branch aktif `feature/ci-cd-windows` berisi implementasi `8f12765` dan laporan W
 |---|---|---|
 | P0 | Windows runner tersedia | PASS · Runner Flutter x64 ada di branch dan runner GitHub tersedia untuk run manual. |
 | P0 | Platform adapter terintegrasi | PASS · Tes provider dan widget lulus. UI desktop tidak me-mount provider kamera. |
-| P0 | Memilih gambar pada Windows | BLOCKED · Jalur file picker dan widget diuji. Dialog native EXE belum diuji. |
+| P0 | Memilih gambar pada Windows | NOT RUN · Widget dan ketersediaan DLL lulus. Dialog native melalui EXE siap diuji owner. |
 | P0 | Inferensi TFLite Windows | PASS · Kedua model asli lulus alokasi, invoke berulang pada isolate, dan disposal dengan DLL x64 Windows di Flutter headless. |
 | P0 | Klasifikasi kematangan Windows | PASS · Pipeline Windows menghasilkan `ripe` dengan confidence 99,78% untuk foto Cavendish. Empat fixture historis ditolak Banana Gate. |
 | P0 | Non-pisang dan gambar rusak ditangani | PASS · Foto Grace Hopper menghasilkan `uncertain`, JPEG rusak menghasilkan pesan foto tidak bisa dibuka. |
 | P0 | SQLite desktop menyimpan dan membaca riwayat | PASS · CRUD native skema v5, buka ulang DB dan path Unicode lulus lokal dan di runner. |
-| P0 | Sesi lokal membuka fitur utama | BLOCKED · Layanan sesi dan layar login lulus tes terarah. Akses fitur dari EXE belum diuji. |
+| P0 | Sesi lokal membuka fitur utama | NOT RUN · Layanan sesi dan layar login lulus tes terarah. Login interaktif dari EXE siap diuji owner. |
 | P0 | Resep lokal berfungsi | PASS · Repository membaca resep dari DB FFI setelah dibuka ulang. |
 | P0 | Chat demo berlabel | PASS · Penyedia demo dan label desktop diverifikasi oleh tes. |
-| P0 | Artefak distribusi bebas kredensial privat | BLOCKED · Guard paket Windows dan fixture Android lulus. ZIP Windows belum diverifikasi. |
+| P0 | Artefak distribusi bebas kredensial privat | PASS · Build bersih, `.env` dikecualikan, dan pemeriksaan nama berkas serta pola kredensial pada isi paket lulus. |
 | P0 | Fitur inti Android | PASS · APK release-mode, kamera, galeri, scan dan riwayat lulus. Smoke test memakai akun QA lokal. |
 | P0 | Resolusi lockfile, analyzer, automated tests | PASS · Resolusi ketat lulus, analyzer 0 isu, 164/164 tes. |
-| P0 | Build release dan startup Windows | BLOCKED · Visual Studio C++ tidak tersedia di host. Run R1 kedua memakai DLL terverifikasi dan melewati konfigurasi CMake, lalu gagal pada C4238/C2220 di `firebase_auth_plugin` saat build probe. |
-| P0 | Seluruh native dependencies tersedia dalam paket | BLOCKED · Belum ada bukti ZIP rilis yang dapat diperiksa. |
-| P1 | Riwayat bertahan setelah restart aplikasi Windows | BLOCKED · Buka ulang database sudah diuji. Restart EXE belum diuji. |
-| P1 | Layout desktop bebas overflow yang mengganggu | BLOCKED · Widget scan 500×540 serta login/chat 900×720 lulus. Uji jendela EXE masih diperlukan. |
-| P1 | Navigasi mouse dan keyboard Windows | BLOCKED · Aksi keyboard dan klik widget lulus. Interaksi EXE native belum diuji. |
+| P0 | Build release dan startup Windows | PASS · Run R2 kedua membuat EXE produksi. EXE dari direktori ekstraksi terpisah tetap berjalan dan membuat jendela utama. |
+| P0 | Seluruh native dependencies tersedia dalam paket | PASS · ZIP memuat engine, plugin, SQLite, TFLite dan lisensi. Manifest hash dan ekstraksi lulus. |
+| P1 | Riwayat bertahan setelah restart aplikasi Windows | NOT RUN · Buka ulang database lulus. Pengujian riwayat setelah restart EXE memakai checklist owner. |
+| P1 | Layout desktop bebas overflow yang mengganggu | NOT RUN · Widget scan 500×540 serta login/chat 900×720 lulus. Verifikasi jendela dan skala fisik memakai checklist owner. |
+| P1 | Navigasi mouse dan keyboard Windows | NOT RUN · Aksi keyboard dan klik widget lulus. Input interaktif EXE memakai checklist owner. |
 | P1 | Keterbatasan platform terdokumentasi | PASS · Keterangan tersedia di UI dan laporan. |
 | P1 | Identitas dan lokasi data stabil untuk update | PASS · Identitas runner dan path berbasis vendor/produk ditetapkan. Migrasi dua versi adalah lingkup pekerjaan berikutnya. |
 | P1 | Perbedaan hasil Android dan Windows | PASS · Cavendish menghasilkan `ripe` dan 99,78% di kedua platform. Penolakan serta batas perbandingan terdokumentasi. |
@@ -65,4 +65,4 @@ Branch aktif `feature/ci-cd-windows` berisi implementasi `8f12765` dan laporan W
 
 Workflow manual didaftarkan pada `main@9e0c79a` dan dipicu satu kali pada branch fitur di `8f12765`. `main` hanya menerima workflow tersebut. Runner GitHub memakai permission `contents: read`. Run berhenti pada kompilasi TensorFlow Lite dan menghasilkan 0 artefak. [GitHub Actions run](https://github.com/TEGARWK/BananaLens/actions/runs/47788616557)
 
-WO-001-R1 memakai TensorFlow Lite C 2.21.0 dari build Windows Google AI Edge. Status run recovery, bukti inferensi, dan sisa validasi desktop tersedia di [laporan WO-001-R1](../WO-001-R1/WO-001-R1_REPORT.md).
+WO-001-R1 memulihkan TensorFlow Lite C 2.21.0. WO-001-R2 memulihkan build produksi dan menghasilkan ZIP untuk verifikasi GUI owner. [Laporan R1](../WO-001-R1/WO-001-R1_REPORT.md) · [Hasil R2](../WO-001-R2/WO-001-R2_TEST_RESULTS.md)
