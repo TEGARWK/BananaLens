@@ -11,11 +11,6 @@ if(NOT CMAKE_SIZEOF_VOID_P EQUAL 8 OR
   message(FATAL_ERROR "BananaLens Windows requires the Visual Studio x64 generator.")
 endif()
 
-set(PUBLIC_ENV_FILE "${CMAKE_CURRENT_SOURCE_DIR}/../.env")
-set(VERIFY_PUBLIC_ENV "${CMAKE_CURRENT_SOURCE_DIR}/cmake/verify_public_env.cmake")
-set(ENV_FILE "${PUBLIC_ENV_FILE}")
-include("${VERIFY_PUBLIC_ENV}")
-
 # CMake writes this path into cmake_install.cmake, where backslashes are escapes.
 file(TO_CMAKE_PATH "$ENV{BANANALENS_TFLITE_DIR}" TFLITE_DIR)
 if(NOT TFLITE_DIR)
@@ -71,10 +66,6 @@ endfunction()
 # Flutter library and tool build rules.
 set(FLUTTER_MANAGED_DIR "${CMAKE_CURRENT_SOURCE_DIR}/flutter")
 add_subdirectory(${FLUTTER_MANAGED_DIR})
-add_custom_target(bananalens_verify_public_env
-  COMMAND "${CMAKE_COMMAND}" "-DENV_FILE=${PUBLIC_ENV_FILE}" -P "${VERIFY_PUBLIC_ENV}"
-  VERBATIM)
-add_dependencies(flutter_assemble bananalens_verify_public_env)
 
 # Application build; see runner/CMakeLists.txt.
 add_subdirectory("runner")

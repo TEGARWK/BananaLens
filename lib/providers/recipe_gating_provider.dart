@@ -1,8 +1,7 @@
-import 'package:flutter_dotenv/flutter_dotenv.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:fruitlens/core/platform/windows_desktop.dart';
 import 'package:fruitlens/data/models/recipe.dart';
 import 'package:fruitlens/data/models/scan_outcome.dart';
+import 'package:fruitlens/providers/academic_gemini_provider.dart';
 import 'package:fruitlens/providers/service_providers.dart';
 import 'package:fruitlens/services/gemini_recipe_service.dart';
 import 'package:fruitlens/services/recipe_gating_service.dart';
@@ -46,21 +45,15 @@ class ScanRecipesArgs {
 }
 
 /// Live Gemini recipe generator provider (separate from Chat AI Assistant).
-/// Returns `null` when GEMINI_API_KEY is absent (e.g. offline/test harness),
+/// Returns `null` in distribution mode or when academic configuration is absent,
 /// causing [RecipeGatingService] to fall back cleanly to local backup recipes.
 final liveRecipeGeneratorProvider = Provider<LiveRecipeGenerator?>((ref) {
-  if (ref.watch(windowsDesktopProvider)) return null;
-  final geminiKey = dotenv.isInitialized ? dotenv.env['GEMINI_API_KEY'] : null;
-  final modelName = dotenv.isInitialized ? dotenv.env['GEMINI_MODEL'] : null;
-  if (geminiKey != null && geminiKey.trim().isNotEmpty) {
-    return GeminiRecipeService(
-      apiKey: geminiKey.trim(),
-      modelName: modelName?.trim().isNotEmpty == true
-          ? modelName!.trim()
-          : 'gemini-3.5-flash-lite',
-    );
-  }
-  return null;
+  final config = ref.watch(academicGeminiProvider);
+  if (config == null) return null;
+  return GeminiRecipeService(
+    apiKey: config.apiKey,
+    modelName: config.modelName,
+  );
 });
 
 final recipeGatingServiceProvider = Provider<RecipeGatingService>((ref) {

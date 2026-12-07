@@ -4,6 +4,7 @@ import 'dart:convert';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:fruitlens/data/models/chat_session.dart';
 import 'package:fruitlens/data/models/chat_turn.dart';
+import 'package:fruitlens/providers/academic_gemini_provider.dart';
 import 'package:fruitlens/providers/service_providers.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
@@ -69,10 +70,15 @@ class ChatNotifier extends Notifier<ChatState> {
 
   String _newSessionId() => DateTime.now().microsecondsSinceEpoch.toString();
 
+  String get _sessionsKey => ref.read(academicGeminiProvider) == null
+      ? _kChatSessionsKey
+      : '${_kChatSessionsKey}_academic';
+
   Future<void> _loadSavedSessions() async {
     try {
+      final key = _sessionsKey;
       final prefs = await SharedPreferences.getInstance();
-      final raw = prefs.getString(_kChatSessionsKey);
+      final raw = prefs.getString(key);
       if (raw == null || raw.isEmpty) return;
       final decoded = jsonDecode(raw) as List<dynamic>;
       final loaded = decoded
@@ -90,9 +96,10 @@ class ChatNotifier extends Notifier<ChatState> {
 
   Future<void> _persistSessions(List<ChatSession> sessions) async {
     try {
+      final key = _sessionsKey;
       final prefs = await SharedPreferences.getInstance();
       final encoded = jsonEncode(sessions.map((s) => s.toJson()).toList());
-      await prefs.setString(_kChatSessionsKey, encoded);
+      await prefs.setString(key, encoded);
     } catch (_) {
       // Ignore persistence errors in test/restricted environments.
     }

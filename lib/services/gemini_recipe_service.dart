@@ -116,11 +116,15 @@ class GeminiRecipeService implements LiveRecipeGenerator {
     required RipenessBucket bucket,
   }) async {
     final url =
-        'https://generativelanguage.googleapis.com/v1beta/models/$model:generateContent?key=${_apiKey.trim()}';
+        'https://generativelanguage.googleapis.com/v1beta/models/$model:generateContent';
 
     final response = await _client.post<Map<String, dynamic>>(
       url,
-      options: Options(contentType: Headers.jsonContentType),
+      options: Options(
+        contentType: Headers.jsonContentType,
+        headers: {'x-goog-api-key': _apiKey.trim()},
+        followRedirects: false,
+      ),
       data: <String, Object?>{
         'contents': <Object?>[
           <String, Object?>{

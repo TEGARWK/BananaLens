@@ -1,6 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:fruitlens/core/platform/windows_desktop.dart';
+import 'package:fruitlens/providers/academic_gemini_provider.dart';
 
 import '../../core/constants/app_strings.dart';
 import '../../core/theme/app_colors.dart';
@@ -73,7 +73,7 @@ class _ChatScreenState extends ConsumerState<ChatScreen> {
   @override
   Widget build(BuildContext context) {
     final chatState = ref.watch(chatNotifierProvider);
-    final desktop = ref.watch(windowsDesktopProvider);
+    final isAcademic = ref.watch(academicGeminiProvider) != null;
     final theme = Theme.of(context);
     final harvest = context.harvest;
     final ink = theme.colorScheme.onSurface;
@@ -125,7 +125,7 @@ class _ChatScreenState extends ConsumerState<ChatScreen> {
                   const SizedBox(height: 1),
                   Row(
                     children: [
-                      if (!desktop) ...[
+                      if (isAcademic) ...[
                         Container(
                           width: 7,
                           height: 7,
@@ -138,9 +138,9 @@ class _ChatScreenState extends ConsumerState<ChatScreen> {
                       ],
                       Flexible(
                         child: Text(
-                          desktop
-                              ? AppStrings.windowsChatDemo
-                              : 'ONLINE · ASISTEN AI',
+                          isAcademic
+                              ? AppStrings.chatAcademic
+                              : AppStrings.chatDemo,
                           maxLines: 1,
                           overflow: TextOverflow.ellipsis,
                           style: theme.textTheme.labelSmall?.copyWith(
@@ -183,7 +183,7 @@ class _ChatScreenState extends ConsumerState<ChatScreen> {
           constraints: const BoxConstraints(maxWidth: 840),
           child: Column(
             children: [
-              if (desktop)
+              if (!isAcademic)
                 Padding(
                   padding: const EdgeInsets.fromLTRB(
                     AppDimens.screenPadding,
@@ -192,7 +192,7 @@ class _ChatScreenState extends ConsumerState<ChatScreen> {
                     0,
                   ),
                   child: Text(
-                    AppStrings.windowsChatDemoDescription,
+                    AppStrings.chatDemoDescription,
                     style: theme.textTheme.bodySmall,
                   ),
                 ),

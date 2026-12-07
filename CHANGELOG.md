@@ -5,6 +5,14 @@
 
 ---
 
+## Senin, 7 Desember 2026 — WO-002
+
+- Siapkan signing release Android yang menolak konfigurasi kosong dan alias debug, dengan template lokal dan input environment untuk CI.
+- Lepas aset `.env` dari build. Distribusi memakai resep lokal dan chat demo. Mode akademik Windows debug membaca key hanya dari environment proses.
+- Batasi cleartext ke Android debug dan hapus izin gabungan yang tidak dipakai oleh scan foto.
+
+---
+
 ## Senin, 7 Desember 2026 — WO-001-R2
 
 - Tangani C4238 khusus target Firebase Auth di MSVC Windows dan pisahkan build probe dari tahap inferensi dalam workflow.

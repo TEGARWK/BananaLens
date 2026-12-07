@@ -234,7 +234,7 @@ class RecipeGatingService {
         }
       } on DioException catch (e) {
         final code = e.response?.statusCode;
-        debugPrint('LiveRecipeGenerator DioException ($code): ${e.message}');
+        debugPrint('LiveRecipeGenerator HTTP status: $code');
         if (code == 429) {
           fallbackReason =
               'Layanan resep pintar sedang ramai. Menampilkan resep pilihan yang sudah tersimpan.';
@@ -248,8 +248,8 @@ class RecipeGatingService {
           fallbackReason =
               'Kamu sedang offline. Menampilkan resep pilihan yang bisa dibuka tanpa internet.';
         }
-      } catch (e) {
-        debugPrint('LiveRecipeGenerator fallback: $e');
+      } catch (_) {
+        debugPrint('LiveRecipeGenerator fallback');
         fallbackReason =
             'Asisten resep pintar sedang tidak bisa dihubungi. Menampilkan resep pilihan.';
       }

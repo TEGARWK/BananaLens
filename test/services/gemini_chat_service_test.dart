@@ -81,7 +81,7 @@ void main() {
 
     test('maps a lost connection to ChatFailure', () async {
       final client = MockClient((request) async {
-        throw http.ClientException('Connection unavailable');
+        throw http.ClientException('Connection unavailable: private-sentinel');
       });
       addTearDown(client.close);
       final service = _serviceWithClient(client);
@@ -91,7 +91,13 @@ void main() {
           history: const <ChatTurn>[],
           message: 'Bagaimana menyimpan pisang?',
         ),
-        throwsA(isA<ChatFailure>()),
+        throwsA(
+          isA<ChatFailure>().having(
+            (error) => error.message,
+            'message',
+            isNot(contains('private-sentinel')),
+          ),
+        ),
       );
     });
 

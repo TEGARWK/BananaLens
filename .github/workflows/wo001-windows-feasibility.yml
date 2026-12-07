@@ -28,7 +28,6 @@ jobs:
           cmake --version
           "BANANALENS_TFLITE_DIR=$env:RUNNER_TEMP/wo001-tflite-verified" >> $env:GITHUB_ENV
           if (Test-Path -LiteralPath '.env') { throw 'Expected a clean checkout without .env.' }
-          New-Item -ItemType File -Path '.env' | Out-Null
           flutter pub get --enforce-lockfile
           exit $LASTEXITCODE
       - name: Verify SQLite FFI on Windows

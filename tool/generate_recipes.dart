@@ -147,10 +147,12 @@ Future<Map<String, Object?>> _callGemini({
   final client = HttpClient();
   try {
     final uri = Uri.parse(
-      'https://generativelanguage.googleapis.com/v1beta/models/$model:generateContent?key=$apiKey',
+      'https://generativelanguage.googleapis.com/v1beta/models/$model:generateContent',
     );
     final req = await client.postUrl(uri);
+    req.followRedirects = false;
     req.headers.contentType = ContentType.json;
+    req.headers.set('x-goog-api-key', apiKey);
     req.write(
       jsonEncode(<String, Object?>{
         'contents': <Object?>[
@@ -169,7 +171,7 @@ Future<Map<String, Object?>> _callGemini({
     final res = await req.close();
     final body = await utf8.decodeStream(res);
     if (res.statusCode != 200) {
-      throw HttpException('Gemini API HTTP ${res.statusCode}: $body');
+      throw HttpException('Gemini API HTTP ${res.statusCode}');
     }
 
     final decoded = jsonDecode(body) as Map<String, Object?>;
