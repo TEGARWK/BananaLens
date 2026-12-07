@@ -16,7 +16,8 @@ set(VERIFY_PUBLIC_ENV "${CMAKE_CURRENT_SOURCE_DIR}/cmake/verify_public_env.cmake
 set(ENV_FILE "${PUBLIC_ENV_FILE}")
 include("${VERIFY_PUBLIC_ENV}")
 
-set(TFLITE_DIR "$ENV{BANANALENS_TFLITE_DIR}")
+# CMake writes this path into cmake_install.cmake, where backslashes are escapes.
+file(TO_CMAKE_PATH "$ENV{BANANALENS_TFLITE_DIR}" TFLITE_DIR)
 if(NOT TFLITE_DIR)
   set(TFLITE_DIR "${CMAKE_CURRENT_SOURCE_DIR}/blobs")
 endif()

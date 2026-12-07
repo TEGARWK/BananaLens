@@ -8,6 +8,7 @@
 ## Senin, 7 Desember 2026 — WO-001-R2
 
 - Tangani C4238 khusus target Firebase Auth di MSVC Windows dan pisahkan build probe dari tahap inferensi dalam workflow.
+- Normalisasi path runtime sebelum CMake menghasilkan skrip instalasi Windows.
 - Periksa pola API key dan kredensial privat pada isi paket sebelum membuat ZIP Windows.
 
 ---

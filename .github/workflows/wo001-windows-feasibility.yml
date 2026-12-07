@@ -58,7 +58,7 @@ jobs:
           }
       - name: Build Windows inference probe
         run: |
-          flutter build windows --release --no-pub --target tool/windows_native_smoke.dart
+          flutter --verbose build windows --release --no-pub --target tool/windows_native_smoke.dart
           exit $LASTEXITCODE
       - name: Verify native inference
         run: |
@@ -90,7 +90,7 @@ jobs:
           }
       - name: Build Windows release
         run: |
-          flutter build windows --release --no-pub
+          flutter --verbose build windows --release --no-pub
           exit $LASTEXITCODE
       - name: Check release bundle and startup
         run: |
