@@ -1,5 +1,22 @@
 /// Centralized UI text in Indonesian (see AGENTS.md section 4).
 abstract final class AppStrings {
+  static const windowsPickImage = 'Pilih Foto';
+  static const windowsScanDescription =
+      'Pilih foto pisang berformat JPEG atau PNG dari komputer ini.';
+  static const windowsImageFormatError =
+      'Pilih gambar berformat JPEG atau PNG.';
+  static const windowsImageReadError =
+      'Foto tidak bisa dibuka. Periksa berkasnya lalu pilih kembali.';
+  static const windowsScanProcessingError =
+      'Pindai gagal. Pastikan paket BananaLens diekstrak lengkap, lalu coba lagi.';
+  static const windowsLocalAccount =
+      'Akun dan riwayat tersimpan di komputer ini. Masuk dengan Google dan sinkronisasi cloud tidak tersedia.';
+  static const windowsChatDemo = 'DEMO OFFLINE';
+  static const windowsChatDemoDescription =
+      'Jawaban contoh tersedia tanpa koneksi Gemini.';
+  static const windowsScanEngine = 'TFLite Banana Gate + MobileNetV3 + SVM';
+  static const windowsObjectDetection = 'TFLite Banana Gate';
+
   static const String appName = 'BananaLens';
 
   // Navigation tabs

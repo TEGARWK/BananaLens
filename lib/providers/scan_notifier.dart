@@ -3,6 +3,7 @@ import 'dart:io';
 
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:fruitlens/core/constants/app_constants.dart';
+import 'package:fruitlens/core/platform/windows_desktop.dart';
 import 'package:fruitlens/data/models/scan_outcome.dart';
 import 'package:fruitlens/data/models/scan_report.dart';
 import 'package:fruitlens/data/models/scan_result.dart';
@@ -43,11 +44,14 @@ class ScanNotifier extends AsyncNotifier<ScanReport?> {
   }
 
   Future<String> _persistImage(String sourcePath) async {
+    final desktop = ref.read(windowsDesktopProvider);
     try {
       final sourceFile = File(sourcePath);
-      if (!sourceFile.existsSync()) return sourcePath;
+      if (!desktop && !sourceFile.existsSync()) return sourcePath;
 
-      final appDir = await getApplicationDocumentsDirectory();
+      final appDir = desktop
+          ? await getApplicationSupportDirectory()
+          : await getApplicationDocumentsDirectory();
       final scansDir = Directory(p.join(appDir.path, 'scans'));
       if (!scansDir.existsSync()) {
         await scansDir.create(recursive: true);
@@ -62,6 +66,8 @@ class ScanNotifier extends AsyncNotifier<ScanReport?> {
       );
       return permanentFile.path;
     } catch (_) {
+      // Desktop history must keep its own photo even if the file picker path moves.
+      if (desktop) rethrow;
       return sourcePath;
     }
   }
@@ -126,8 +132,10 @@ class ScanNotifier extends AsyncNotifier<ScanReport?> {
   /// Rejects genuinely uncertain predictions below [kUncertainThreshold] while
   /// allowing mid-confidence (`0.35..0.59`) predictions through with UI warning.
   ScanOutcome _applyThreshold(ScanOutcome outcome) {
+    // Windows already checks the raw category score with the TFLite gate.
+    final useMlKitThreshold = !ref.read(windowsDesktopProvider);
     if (outcome is ScanSuccess &&
-        (outcome.fruitConfidence < kUncertainThreshold ||
+        ((useMlKitThreshold && outcome.fruitConfidence < kUncertainThreshold) ||
             outcome.ripenessConfidence < kUncertainThreshold)) {
       return const ScanUncertain();
     }

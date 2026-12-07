@@ -1,4 +1,5 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:fruitlens/core/platform/windows_desktop.dart';
 import 'package:fruitlens/services/camera_access.dart';
 
 final cameraAccessProvider = Provider<CameraAccess>(
@@ -6,7 +7,8 @@ final cameraAccessProvider = Provider<CameraAccess>(
 );
 
 final photoSourceProvider = Provider<PhotoSource>(
-  (ref) => ImagePickerPhotoSource(),
+  (ref) =>
+      ImagePickerPhotoSource(jpegOrPngOnly: ref.watch(windowsDesktopProvider)),
 );
 
 /// Current camera permission; call [CameraPermissionNotifier.request] or

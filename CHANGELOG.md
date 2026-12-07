@@ -5,6 +5,13 @@
 
 ---
 
+## Senin, 7 Desember 2026 — WO-001
+
+- Tambah runner BananaLens Windows x64 dengan pemilih JPEG/PNG, validasi TFLite Banana Gate, SQLite FFI, sesi lokal, resep lokal, dan chat demo berlabel.
+- Siapkan build TensorFlow Lite dari source terverifikasi dan workflow feasibility manual untuk memeriksa inferensi, startup, dan isi ZIP Windows. Status verifikasi dicatat di laporan WO-001.
+
+---
+
 ## Senin, 7 Desember 2026
 
 ### Verifikasi Fase 7

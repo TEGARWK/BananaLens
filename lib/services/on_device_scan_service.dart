@@ -3,13 +3,14 @@ import 'dart:io';
 import 'dart:isolate';
 import 'package:flutter/foundation.dart';
 import 'package:flutter/services.dart';
+import 'package:fruitlens/core/constants/app_strings.dart';
+import 'package:fruitlens/data/models/scan_outcome.dart';
+import 'package:fruitlens/services/ml_kit_fruit_detector.dart';
+import 'package:fruitlens/services/on_device_banana_gate.dart';
+import 'package:fruitlens/services/on_device_image_preprocessor.dart';
+import 'package:fruitlens/services/on_device_svm_classifier.dart';
+import 'package:fruitlens/services/scan_service.dart';
 import 'package:tflite_flutter/tflite_flutter.dart';
-import '../data/models/scan_outcome.dart';
-import 'ml_kit_fruit_detector.dart';
-import 'on_device_banana_gate.dart';
-import 'on_device_image_preprocessor.dart';
-import 'on_device_svm_classifier.dart';
-import 'scan_service.dart';
 
 /// On-device hybrid AI scanner combining:
 /// 1. Google ML Kit Image Labeling (fast non-fruit/selfie pre-validation),
@@ -19,16 +20,21 @@ import 'scan_service.dart';
 /// 5. PCA + RBF SVM with Platt calibration (100% offline, no Python or .pkl).
 class OnDeviceScanService implements ScanService {
   OnDeviceScanService({
+    bool useMlKit = true,
     FruitObjectValidator? fruitValidator,
     BananaGate? bananaGate,
     Future<Float32List> Function(Float32List cnnInput)? extractCnnFeatures,
     Future<String> Function(String key)? loadString,
     Future<ByteData> Function(String key)? loadBinary,
     double minBananaKernelSimilarity = defaultMinBananaKernelSimilarity,
-  }) : _fruitValidator = fruitValidator ?? MlKitFruitValidator(),
+  }) : _fruitValidator = useMlKit
+           ? fruitValidator ?? MlKitFruitValidator()
+           : null,
        _bananaGate =
            bananaGate ??
-           (extractCnnFeatures == null ? TfliteImageNetBananaGate() : null),
+           (!useMlKit || extractCnnFeatures == null
+               ? TfliteImageNetBananaGate()
+               : null),
        _customExtractCnnFeatures = extractCnnFeatures,
        _loadString = loadString ?? rootBundle.loadString,
        _loadBinary = loadBinary ?? rootBundle.load,
@@ -46,7 +52,7 @@ class OnDeviceScanService implements ScanService {
   static const String svmWeightsAssetPath =
       'assets/models/svm_pisang_weights.bin';
 
-  final FruitObjectValidator _fruitValidator;
+  final FruitObjectValidator? _fruitValidator;
   final BananaGate? _bananaGate;
   final Future<Float32List> Function(Float32List cnnInput)?
   _customExtractCnnFeatures;
@@ -80,17 +86,30 @@ class OnDeviceScanService implements ScanService {
     }
     _initFuture ??= () async {
       final options = InterpreterOptions()..threads = 2;
-      final interpreter = await Interpreter.fromAsset(
-        tfliteAssetPath,
-        options: options,
-      );
-      _interpreter = interpreter;
-      _isolateInterpreter = await IsolateInterpreter.create(
-        address: interpreter.address,
-        debugName: 'FruitLensMobileNetV3',
-      );
+      Interpreter? interpreter;
+      try {
+        interpreter = await Interpreter.fromAsset(
+          tfliteAssetPath,
+          options: options,
+        );
+        _isolateInterpreter = await IsolateInterpreter.create(
+          address: interpreter.address,
+          debugName: 'FruitLensMobileNetV3',
+        );
+        _interpreter = interpreter;
+      } catch (_) {
+        interpreter?.close();
+        rethrow;
+      } finally {
+        options.delete();
+      }
     }();
-    await _initFuture;
+    try {
+      await _initFuture;
+    } catch (_) {
+      _initFuture = null;
+      rethrow;
+    }
   }
 
   Future<Float32List> _extractCnnFeatures(
@@ -117,14 +136,16 @@ class OnDeviceScanService implements ScanService {
     }
 
     try {
-      // 1. Validasi objek buah/makanan secara on-device menggunakan Google ML Kit
-      final validation = await _fruitValidator.validate(imagePath);
-      debugPrint(
-        'OnDeviceScanService ML Kit -> likelyFruit=${validation.isLikelyFruitOrFood}, '
-        'confidence=${validation.fruitConfidence.toStringAsFixed(2)}, '
-        'labels=${validation.detectedLabels}',
-      );
-      if (!validation.isLikelyFruitOrFood) {
+      // Android runs the ML Kit precheck. Windows relies on the TFLite gate.
+      final validation = await _fruitValidator?.validate(imagePath);
+      if (validation != null) {
+        debugPrint(
+          'OnDeviceScanService ML Kit -> likelyFruit=${validation.isLikelyFruitOrFood}, '
+          'confidence=${validation.fruitConfidence.toStringAsFixed(2)}, '
+          'labels=${validation.detectedLabels}',
+        );
+      }
+      if (validation?.isLikelyFruitOrFood == false) {
         return const ScanUncertain();
       }
 
@@ -134,10 +155,12 @@ class OnDeviceScanService implements ScanService {
 
       // 3. Preprocessing gambar + Masked HSV (30 fitur) di background Isolate
       final hsvWeight = svm.hsvWeight;
+      final jpegOrPngOnly = _fruitValidator == null;
       final preprocessed = await Isolate.run(
         () => OnDeviceImagePreprocessor.processImageBytes(
           rawBytes,
           hsvWeight: hsvWeight,
+          jpegOrPngOnly: jpegOrPngOnly,
         ),
       );
 
@@ -153,9 +176,8 @@ class OnDeviceScanService implements ScanService {
       }
 
       // 3c. Stage-1 Banana Gate (ImageNet EfficientNet-Lite0, class #954 = banana)
-      final gate = _bananaGate;
-      if (gate != null) {
-        final gateResult = await gate.checkBanana(preprocessed.rgbBytes);
+      final gateResult = await _bananaGate?.checkBanana(preprocessed.rgbBytes);
+      if (gateResult != null) {
         debugPrint(
           'OnDeviceScanService BananaGate -> isBanana=${gateResult.isBanana}, '
           'bananaProb=${gateResult.bananaProbability.toStringAsFixed(4)}, '
@@ -208,9 +230,10 @@ class OnDeviceScanService implements ScanService {
       }
 
       return ScanSuccess(
-        fruitLabel: validation.detectedFruitType ?? 'banana',
+        fruitLabel: validation?.detectedFruitType ?? 'banana',
         ripenessLabel: prediction.predictedClass,
-        fruitConfidence: validation.fruitConfidence,
+        fruitConfidence:
+            validation?.fruitConfidence ?? gateResult?.bananaProbability ?? 0,
         ripenessConfidence: prediction.confidence,
         classProbabilities: prediction.probabilities,
         greenRatio: pigment.greenRatio,
@@ -220,8 +243,10 @@ class OnDeviceScanService implements ScanService {
       return ScanFailure(e.message);
     } catch (e) {
       debugPrint('OnDeviceScanService error: $e');
-      return const ScanFailure(
-        'Foto tidak bisa diproses. Pastikan buah terlihat jelas lalu coba lagi.',
+      return ScanFailure(
+        _fruitValidator == null
+            ? AppStrings.windowsScanProcessingError
+            : 'Foto tidak bisa diproses. Pastikan buah terlihat jelas lalu coba lagi.',
       );
     }
   }
@@ -232,6 +257,7 @@ class OnDeviceScanService implements ScanService {
     _interpreter?.close();
     _interpreter = null;
     await _bananaGate?.dispose();
-    await _fruitValidator.dispose();
+    await _fruitValidator?.dispose();
+    _initFuture = null;
   }
 }

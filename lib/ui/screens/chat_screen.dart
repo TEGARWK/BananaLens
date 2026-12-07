@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:fruitlens/core/platform/windows_desktop.dart';
 
 import '../../core/constants/app_strings.dart';
 import '../../core/theme/app_colors.dart';
@@ -72,6 +73,7 @@ class _ChatScreenState extends ConsumerState<ChatScreen> {
   @override
   Widget build(BuildContext context) {
     final chatState = ref.watch(chatNotifierProvider);
+    final desktop = ref.watch(windowsDesktopProvider);
     final theme = Theme.of(context);
     final harvest = context.harvest;
     final ink = theme.colorScheme.onSurface;
@@ -123,18 +125,22 @@ class _ChatScreenState extends ConsumerState<ChatScreen> {
                   const SizedBox(height: 1),
                   Row(
                     children: [
-                      Container(
-                        width: 7,
-                        height: 7,
-                        decoration: BoxDecoration(
-                          color: leafDot,
-                          shape: BoxShape.circle,
+                      if (!desktop) ...[
+                        Container(
+                          width: 7,
+                          height: 7,
+                          decoration: BoxDecoration(
+                            color: leafDot,
+                            shape: BoxShape.circle,
+                          ),
                         ),
-                      ),
-                      const SizedBox(width: 5),
+                        const SizedBox(width: 5),
+                      ],
                       Flexible(
                         child: Text(
-                          'ONLINE · ASISTEN AI',
+                          desktop
+                              ? AppStrings.windowsChatDemo
+                              : 'ONLINE · ASISTEN AI',
                           maxLines: 1,
                           overflow: TextOverflow.ellipsis,
                           style: theme.textTheme.labelSmall?.copyWith(
@@ -177,6 +183,19 @@ class _ChatScreenState extends ConsumerState<ChatScreen> {
           constraints: const BoxConstraints(maxWidth: 840),
           child: Column(
             children: [
+              if (desktop)
+                Padding(
+                  padding: const EdgeInsets.fromLTRB(
+                    AppDimens.screenPadding,
+                    AppDimens.s12,
+                    AppDimens.screenPadding,
+                    0,
+                  ),
+                  child: Text(
+                    AppStrings.windowsChatDemoDescription,
+                    style: theme.textTheme.bodySmall,
+                  ),
+                ),
               if (hasContext)
                 ChatContextBanner(
                   scanContext: chatState.scanContext!,

@@ -1,6 +1,7 @@
 import 'dart:math' as math;
 
 import 'package:flutter/material.dart';
+import 'package:fruitlens/core/constants/app_strings.dart';
 import '../../core/theme/app_colors.dart';
 import '../../core/theme/app_dimens.dart';
 import '../../core/theme/harvest_colors.dart';
@@ -17,7 +18,7 @@ class HomeHeroScanCard extends StatefulWidget {
   });
 
   final VoidCallback onScanTap;
-  final VoidCallback onGalleryTap;
+  final VoidCallback? onGalleryTap;
   final bool isBusy;
 
   @override
@@ -178,13 +179,17 @@ class _HomeHeroScanCardState extends State<HomeHeroScanCard>
                           mainAxisSize: MainAxisSize.min,
                           children: [
                             Icon(
-                              Icons.center_focus_weak_rounded,
+                              widget.onGalleryTap == null
+                                  ? Icons.folder_open_outlined
+                                  : Icons.center_focus_weak_rounded,
                               color: onPrimaryYellow,
                               size: 18,
                             ),
                             const SizedBox(width: AppDimens.s8),
                             Text(
-                              'Scan Pisang',
+                              widget.onGalleryTap == null
+                                  ? AppStrings.windowsPickImage
+                                  : 'Scan Pisang',
                               style: theme.textTheme.labelLarge?.copyWith(
                                 color: onPrimaryYellow,
                                 fontWeight: FontWeight.w800,
@@ -195,55 +200,57 @@ class _HomeHeroScanCardState extends State<HomeHeroScanCard>
                       ),
                     ),
                   ),
-                  const SizedBox(width: AppDimens.s8),
-                  Material(
-                    color: harvest.primarySoft,
-                    borderRadius: BorderRadius.circular(AppDimens.rButton),
-                    child: InkWell(
-                      onTap: widget.isBusy ? null : widget.onGalleryTap,
+                  if (widget.onGalleryTap != null) ...[
+                    const SizedBox(width: AppDimens.s8),
+                    Material(
+                      color: harvest.primarySoft,
                       borderRadius: BorderRadius.circular(AppDimens.rButton),
-                      child: Container(
-                        height: 48,
-                        padding: const EdgeInsets.symmetric(
-                          horizontal: AppDimens.s16,
-                        ),
-                        decoration: BoxDecoration(
-                          borderRadius: BorderRadius.circular(
-                            AppDimens.rButton,
+                      child: InkWell(
+                        onTap: widget.isBusy ? null : widget.onGalleryTap,
+                        borderRadius: BorderRadius.circular(AppDimens.rButton),
+                        child: Container(
+                          height: 48,
+                          padding: const EdgeInsets.symmetric(
+                            horizontal: AppDimens.s16,
                           ),
-                          border: Border.all(color: harvest.border, width: 1),
-                        ),
-                        child: Row(
-                          mainAxisSize: MainAxisSize.min,
-                          children: [
-                            if (widget.isBusy)
-                              SizedBox(
-                                width: 16,
-                                height: 16,
-                                child: CircularProgressIndicator(
-                                  strokeWidth: 2,
-                                  color: accentGold,
-                                ),
-                              )
-                            else
-                              Icon(
-                                Icons.photo_library_outlined,
-                                color: accentGold,
-                                size: 18,
-                              ),
-                            const SizedBox(width: AppDimens.s4 + 2),
-                            Text(
-                              widget.isBusy ? 'Memproses...' : 'Buka Galeri',
-                              style: theme.textTheme.labelLarge?.copyWith(
-                                color: textInk,
-                                fontWeight: FontWeight.w700,
-                              ),
+                          decoration: BoxDecoration(
+                            borderRadius: BorderRadius.circular(
+                              AppDimens.rButton,
                             ),
-                          ],
+                            border: Border.all(color: harvest.border, width: 1),
+                          ),
+                          child: Row(
+                            mainAxisSize: MainAxisSize.min,
+                            children: [
+                              if (widget.isBusy)
+                                SizedBox(
+                                  width: 16,
+                                  height: 16,
+                                  child: CircularProgressIndicator(
+                                    strokeWidth: 2,
+                                    color: accentGold,
+                                  ),
+                                )
+                              else
+                                Icon(
+                                  Icons.photo_library_outlined,
+                                  color: accentGold,
+                                  size: 18,
+                                ),
+                              const SizedBox(width: AppDimens.s4 + 2),
+                              Text(
+                                widget.isBusy ? 'Memproses...' : 'Buka Galeri',
+                                style: theme.textTheme.labelLarge?.copyWith(
+                                  color: textInk,
+                                  fontWeight: FontWeight.w700,
+                                ),
+                              ),
+                            ],
+                          ),
                         ),
                       ),
                     ),
-                  ),
+                  ],
                 ],
               ),
             ],

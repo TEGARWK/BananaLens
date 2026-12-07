@@ -1,0 +1,69 @@
+name: WO-001 Windows feasibility
+
+on: workflow_dispatch
+
+permissions:
+  contents: read
+
+jobs:
+  windows-x64:
+    runs-on: windows-2025-vs2026
+    timeout-minutes: 90
+    defaults:
+      run:
+        shell: pwsh
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: subosito/flutter-action@1a449444c387b1966244ae4d4f8c696479add0b2 # v2.23.0
+        with:
+          flutter-version: '3.41.9'
+          channel: stable
+      - name: Check toolchain and resolve dependencies
+        run: |
+          flutter --version
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          flutter doctor -v
+          cmake --version
+          if (Test-Path -LiteralPath '.env') { throw 'Expected a clean checkout without .env.' }
+          New-Item -ItemType File -Path '.env' | Out-Null
+          flutter pub get --enforce-lockfile
+          exit $LASTEXITCODE
+      - name: Verify SQLite FFI on Windows
+        run: |
+          flutter test --no-pub --reporter expanded test/data/windows_sqlite_test.dart
+          exit $LASTEXITCODE
+      - name: Build pinned TensorFlow Lite C runtime
+        run: |
+          ./tool/build_windows_tflite.ps1 -BuildDirectory "$env:RUNNER_TEMP/wo001-tflite"
+      - name: Verify native inference
+        run: |
+          flutter build windows --release --no-pub --target tool/windows_native_smoke.dart
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          $exe = (Resolve-Path 'build/windows/x64/runner/Release/BananaLens.exe').Path
+          $evidence = "$env:RUNNER_TEMP/wo001-native.json"
+          $arguments = ('"{0}"' -f $env:GITHUB_WORKSPACE), ('"{0}"' -f $evidence)
+          $probe = Start-Process -FilePath $exe -ArgumentList $arguments -WindowStyle Hidden -PassThru
+          try {
+            if (-not $probe.WaitForExit(60000)) { throw 'Native inference probe timed out.' }
+            if (Test-Path -LiteralPath $evidence) { Get-Content -LiteralPath $evidence }
+            if ($probe.ExitCode -ne 0) { throw 'Native inference probe failed.' }
+          } finally {
+            if (-not $probe.HasExited) { Stop-Process -Id $probe.Id }
+            $probe.Dispose()
+          }
+      - name: Build Windows release
+        run: |
+          flutter build windows --release --no-pub
+          exit $LASTEXITCODE
+      - name: Check release bundle and startup
+        run: |
+          ./tool/package_windows_feasibility.ps1 -OutputDirectory "$env:RUNNER_TEMP/wo001-package"
+          Copy-Item -LiteralPath "$env:RUNNER_TEMP/wo001-native.json" -Destination "$env:RUNNER_TEMP/wo001-package"
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: BananaLens-WO001-windows-x64
+          path: ${{ runner.temp }}/wo001-package/*
+          if-no-files-found: error
+          retention-days: 7

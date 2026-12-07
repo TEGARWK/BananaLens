@@ -1,5 +1,6 @@
 import 'dart:math' as math;
 import 'dart:typed_data';
+import 'package:fruitlens/core/constants/app_strings.dart';
 import 'package:image/image.dart' as img;
 
 /// Pigment coverage ratios inside the center-cropped fruit region.
@@ -60,8 +61,11 @@ abstract final class OnDeviceImagePreprocessor {
   static PreprocessedImageData processImageBytes(
     Uint8List imageBytes, {
     double hsvWeight = 2.5,
+    bool jpegOrPngOnly = false,
   }) {
-    final decoded = img.decodeImage(imageBytes);
+    final decoded = jpegOrPngOnly
+        ? _decodeDesktopImage(imageBytes)
+        : img.decodeImage(imageBytes);
     if (decoded == null) {
       throw const FormatException(
         'Foto tidak bisa dibuka. Coba pilih atau ambil foto lain.',
@@ -127,6 +131,23 @@ abstract final class OnDeviceImagePreprocessor {
       hsvFeatures: hsvFeatures,
       pigmentRatios: pigmentRatios,
     );
+  }
+
+  static img.Image? _decodeDesktopImage(Uint8List bytes) {
+    final decoder = img.findDecoderForData(bytes);
+    if (decoder == null) {
+      throw const FormatException(AppStrings.windowsImageReadError);
+    }
+    if (decoder is! img.JpegDecoder && decoder is! img.PngDecoder) {
+      throw const FormatException(AppStrings.windowsImageFormatError);
+    }
+    try {
+      final image = decoder.decode(bytes);
+      if (image != null) return image;
+    } catch (_) {
+      throw const FormatException(AppStrings.windowsImageReadError);
+    }
+    throw const FormatException(AppStrings.windowsImageReadError);
   }
 
   /// Scans the center-cropped 224x224 region and separates fruit pixels from

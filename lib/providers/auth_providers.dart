@@ -2,6 +2,7 @@ import 'dart:async';
 
 import 'package:firebase_core/firebase_core.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:fruitlens/core/platform/windows_desktop.dart';
 import 'package:fruitlens/data/models/user_profile.dart';
 import 'package:fruitlens/providers/history_providers.dart';
 import 'package:fruitlens/providers/service_providers.dart';
@@ -9,7 +10,7 @@ import 'package:fruitlens/services/auth_service.dart';
 import 'package:fruitlens/services/firebase_auth_service.dart';
 
 final authServiceProvider = Provider<AuthService>((ref) {
-  if (Firebase.apps.isNotEmpty) {
+  if (!ref.watch(windowsDesktopProvider) && Firebase.apps.isNotEmpty) {
     return FirebaseAuthService();
   }
   return LocalAuthService();
