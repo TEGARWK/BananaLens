@@ -1,5 +1,7 @@
 # WO-002A — Tindakan Project Owner
 
+Checklist berikut merekam langkah QA sebelum penutupan. Final QC-002A disetujui berdasarkan pengujian Project Owner. [Hasil akhir](WO-002A_TEST_RESULTS.md)
+
 ## Firebase AI Logic dan App Check
 
 1. Buka Firebase Console project `fruitlens-447e4`. Di Firebase AI Logic, periksa apakah setup Gemini Developer API selesai dan project tetap Spark. Gunakan model teks `gemini-3.5-flash-lite` yang didukung free tier. Cek kuota aktif project sebelum demo. [Harga Firebase AI Logic](https://firebase.google.com/docs/ai-logic/pricing) · [Model yang didukung](https://firebase.google.com/docs/ai-logic/models?api=dev)

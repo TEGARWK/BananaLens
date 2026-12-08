@@ -1,5 +1,9 @@
 # WO-002A — Hasil pengujian
 
+## Final QC-002A — Owner Test
+
+Project Owner melaporkan **PASS** untuk registrasi App Check dan Play Integrity pada APK release, Gemini Chat dan Recipe asli, fallback saat offline, Google Sign-In, serta riwayat. Baseline yang disetujui juga mencatat Firebase Authentication, Firestore, dan Computer Vision lulus. Final QC-002A **PASS, APPROVED (22/22)** dan Feature Freeze **ACTIVE**. Tabel di bawah mempertahankan hasil yang dijalankan Codex sebelum laporan pengujian owner.
+
 ## Baseline dan tes terarah
 
 - Final QC-002 Android dari owner **13 PASS, 1 FAIL (Google Sign-In), 0 NOT RUN**. Riwayat pemindaian **PASS**.
@@ -27,7 +31,7 @@ Run feasibility pada kandidat `e211351` selesai **PASS** dalam 7 menit 12 detik.
 
 ZIP unduhan cocok dengan SHA-256 run. Seluruh 60 file cocok dengan manifest, termasuk DLL Flutter, SQLite dan TFLite, serta model. Pemeriksaan nilai key Gemini lama dan pola kredensial lulus. Probe TFLite menjalankan kedua model dalam isolate dan melepas interpreter. Fixture Cavendish terklasifikasi `ripe`, dan input korup ditangani. [Verifikasi ZIP](evidence/windows-bundle-verification.json) · [Bukti inferensi](evidence/windows-native-inference.json)
 
-## Acceptance WO-002A
+## Acceptance sebelum Owner Test
 
 **P0 15/18 PASS. P1 3/4 PASS.**
 

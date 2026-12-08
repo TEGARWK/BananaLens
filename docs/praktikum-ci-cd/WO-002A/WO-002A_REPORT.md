@@ -1,6 +1,6 @@
 # WO-002A — Firebase AI Logic dan Google Sign-In Android
 
-**Status PARTIALLY COMPLETED.** P0 **15/18 PASS**, P1 **3/4 PASS**. Integrasi kode, APK Android release, dan regresi Windows lulus pemeriksaan yang dijalankan. Verifikasi App Check, Chat dan Recipe live, serta Google Sign-In di APK release masih terbuka.
+**Final QC-002A PASS, APPROVED. Feature Freeze ACTIVE.** Project Owner menerima **22/22 kriteria** dan melaporkan App Check Play Integrity, Google Sign-In, Chat dan Recipe Gemini live, fallback saat offline, serta persistensi riwayat lulus pada APK Android release. Sebelum Owner Test, pemeriksaan Codex mencatat P0 15/18 dan P1 3/4 karena pengujian live masih terbuka. [Matriks dan sumber bukti](WO-002A_TEST_RESULTS.md)
 
 ## Baseline Final QC-002
 
@@ -19,11 +19,11 @@ WO-002 dan bukti R1 masuk `main` di merge commit `df2ba0a` setelah pencocokan SH
 | Windows | Guard platform menghindari SDK AI/App Check pada Windows. Akun lokal, NoOp cloud, SQLite, TFLite/SVM, resep lokal dan chat demo dipertahankan. |
 | Riwayat | Tidak ada perubahan implementasi scan, SQLite, maupun riwayat. Hasil owner PASS dan diuji kembali sebagai regresi. |
 
-App Check memakai **Play Integrity**. Status registrasi terakhir yang tersedia dari owner sebelum WO-002A adalah **Unregistered**. Status token dan enforcement aktual pada project perlu diverifikasi oleh owner. Dokumentasi Firebase menyatakan enforcement AI Logic otomatis dimulai 2 November 2026. APK yang dipasang di luar Play memerlukan pengaturan verdict yang sesuai. [Model Firebase](https://firebase.google.com/docs/ai-logic/models?api=dev) · [Firebase AI Logic pada Spark](https://firebase.google.com/docs/ai-logic/pricing) · [Enforcement App Check](https://firebase.google.com/docs/ai-logic/app-check) · [Play Integrity sideload](https://firebase.google.com/docs/app-check/android/play-integrity-provider)
+App Check memakai **Play Integrity**. Project Owner mengonfirmasi registrasi dan runtime release lulus. APK yang dipasang di luar Play memerlukan pengaturan verdict yang sesuai. [Model Firebase](https://firebase.google.com/docs/ai-logic/models?api=dev) · [Firebase AI Logic pada Spark](https://firebase.google.com/docs/ai-logic/pricing) · [Enforcement App Check](https://firebase.google.com/docs/ai-logic/app-check) · [Play Integrity sideload](https://firebase.google.com/docs/app-check/android/play-integrity-provider)
 
 ## Diagnosis Google Sign-In
 
-Resource `default_web_client_id` ditemukan di APK WO-002-R1 dan APK kandidat. Konfigurasi Google Services memuat client web dan client Android dengan package dan SHA-1 yang cocok dengan signer owner. Plugin Android 7.2.11 menggunakan Credential Manager. Aplikasi kini bisa menampilkan kode aman untuk kesalahan konfigurasi client/provider. Pada emulator QA tanpa akun Google, percobaan menampilkan pesan gagal umum sebelum pemilih akun muncul. Status provider dan OAuth consent di console serta penyebab kegagalan perangkat owner masih terbuka. [Diagnosis google_sign_in_android](https://pub.dev/packages/google_sign_in_android) · [Bukti emulator](evidence/android-qa.json)
+Resource `default_web_client_id` ditemukan di APK WO-002-R1 dan APK kandidat. Konfigurasi Google Services memuat client web dan client Android dengan package dan SHA-1 yang cocok dengan signer owner. Plugin Android 7.2.11 menggunakan Credential Manager. Aplikasi kini bisa menampilkan kode aman untuk kesalahan konfigurasi client/provider. Percobaan awal Codex pada emulator QA tanpa akun menampilkan pesan gagal sebelum pemilih akun. Project Owner kemudian melaporkan login Google berhasil dengan APK release. Penyebab pesan dari percobaan awal tidak terisolasi. [Diagnosis google_sign_in_android](https://pub.dev/packages/google_sign_in_android) · [Bukti emulator](evidence/android-qa.json)
 
 ## Artefak dan keamanan
 
