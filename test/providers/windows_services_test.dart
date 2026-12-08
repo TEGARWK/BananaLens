@@ -1,8 +1,9 @@
+import 'package:firebase_ai/firebase_ai.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:fruitlens/core/platform/windows_desktop.dart';
-import 'package:fruitlens/providers/academic_gemini_provider.dart';
 import 'package:fruitlens/providers/auth_providers.dart';
+import 'package:fruitlens/providers/firebase_ai_provider.dart';
 import 'package:fruitlens/providers/recipe_gating_provider.dart';
 import 'package:fruitlens/providers/service_providers.dart';
 import 'package:fruitlens/services/auth_service.dart';
@@ -18,7 +19,10 @@ void main() {
   test('Windows uses local adapters by default', () async {
     SharedPreferences.setMockInitialValues({});
     final container = ProviderContainer(
-      overrides: [windowsDesktopProvider.overrideWithValue(true)],
+      overrides: [
+        windowsDesktopProvider.overrideWithValue(true),
+        appCheckActivatedProvider.overrideWithValue(true),
+      ],
     );
     addTearDown(container.dispose);
 
@@ -39,14 +43,18 @@ void main() {
     expect((await LocalAuthService().getCurrentUser())?.uid, profile.uid);
   });
 
-  test('academic configuration switches only chat and recipe providers', () {
+  test('Android AI transport selects live chat and recipe adapters', () {
     final container = ProviderContainer(
       overrides: [
-        windowsDesktopProvider.overrideWithValue(true),
-        academicGeminiProvider.overrideWithValue((
-          apiKey: 'unit-test-placeholder',
-          modelName: 'unit-test-model',
-        )),
+        windowsDesktopProvider.overrideWithValue(false),
+        androidPlatformForAiProvider.overrideWithValue(true),
+        androidAiTransportProvider.overrideWithValue(
+          (
+            List<Content> contents, {
+            required GenerationConfig config,
+            Content? systemInstruction,
+          }) async => 'fixture',
+        ),
       ],
     );
     addTearDown(container.dispose);
@@ -56,10 +64,14 @@ void main() {
       container.read(liveRecipeGeneratorProvider),
       isA<GeminiRecipeService>(),
     );
-    expect(container.read(authServiceProvider), isA<LocalAuthService>());
-    expect(
-      container.read(cloudSyncServiceProvider),
-      isA<NoOpCloudSyncService>(),
+  });
+
+  test('Android without App Check activation selects public fallback', () {
+    final container = ProviderContainer(
+      overrides: [androidPlatformForAiProvider.overrideWithValue(true)],
     );
+    addTearDown(container.dispose);
+    expect(container.read(chatServiceProvider), isA<FakeChatService>());
+    expect(container.read(liveRecipeGeneratorProvider), isNull);
   });
 }

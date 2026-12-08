@@ -7,6 +7,7 @@ import 'package:fruitlens/app.dart';
 import 'package:fruitlens/core/platform/windows_desktop.dart';
 import 'package:fruitlens/core/theme/theme_controller.dart';
 import 'package:fruitlens/firebase_options.dart';
+import 'package:fruitlens/providers/firebase_ai_provider.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 /// Bootstrap: initialize SharedPreferences, optional Firebase, and start app.
@@ -17,10 +18,14 @@ Future<void> main() async {
   if (!isWindowsDesktop) {
     await _initializeOnlineServices();
   }
+  final appCheckActivated = await activateAndroidAppCheck();
 
   runApp(
     ProviderScope(
-      overrides: [sharedPreferencesProvider.overrideWithValue(prefs)],
+      overrides: [
+        sharedPreferencesProvider.overrideWithValue(prefs),
+        appCheckActivatedProvider.overrideWithValue(appCheckActivated),
+      ],
       child: const FruitLensApp(enableSplash: true),
     ),
   );
@@ -32,9 +37,9 @@ Future<void> _initializeOnlineServices() async {
       options: DefaultFirebaseOptions.currentPlatform,
     );
     developer.log('Firebase initialized successfully', name: 'FruitLens');
-  } catch (e) {
+  } catch (_) {
     developer.log(
-      'Firebase initialization skipped or not configured: $e. Using local services.',
+      'Firebase initialization unavailable. Using local services.',
       name: 'FruitLens',
     );
   }

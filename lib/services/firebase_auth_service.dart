@@ -133,6 +133,12 @@ class FirebaseAuthService implements AuthService {
       if (e.code == GoogleSignInExceptionCode.canceled) {
         throw const AuthException('Masuk dengan Google dibatalkan.');
       }
+      if (e.code == GoogleSignInExceptionCode.clientConfigurationError ||
+          e.code == GoogleSignInExceptionCode.providerConfigurationError) {
+        throw AuthException(
+          'Konfigurasi masuk Google belum dapat digunakan (${e.code.name}).',
+        );
+      }
       throw const AuthException(
         'Gagal masuk dengan Google. Periksa konfigurasi atau koneksi internet.',
       );

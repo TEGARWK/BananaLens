@@ -23,8 +23,6 @@ Dua salinan APK lama dengan hash yang sama dan diketahui memuat key Gemini priva
 
 [Matriks sebelumnya](../WO-002/WO-002_REPORT.md#matriks-penerimaan) · [Bukti sumber kandidat dan Git](evidence/source-and-git.json)
 
-## Firebase AI Logic
-
 ## Final QC-002 (pembaruan Project Owner)
 
 Final QC-002 disetujui dengan catatan. Owner Acceptance Test Android terbaru **13 PASS, 1 FAIL (Google Sign-In), 0 NOT RUN**. Owner mengonfirmasi riwayat pemindaian Android **PASS**. Hasil ini melengkapi cakupan emulator pada WO-002-R1 di atas. WO-002A memakai hasil ini sebagai baseline regresi riwayat.

@@ -5,6 +5,20 @@
 
 ---
 
+## Selasa, 8 Desember 2026 — Final QC-002A
+
+- Catat hasil pengujian Project Owner yang menutup Final QC-002A dengan 22/22 kriteria diterima dan mengaktifkan Feature Freeze.
+
+---
+
+## Senin, 7 Desember 2026 — WO-002A
+
+- Integrasikan Firebase AI Logic dan Play Integrity pada Android, dengan respons chat asli dan resep JSON tervalidasi serta fallback lokal.
+- Pertahankan Windows offline dan tambahkan diagnosis konfigurasi Google Sign-In tanpa menampilkan detail kredensial.
+- Catat Final QC-002 Android 13/14 PASS, termasuk riwayat pemindaian.
+
+---
+
 ## Senin, 7 Desember 2026 — WO-002
 
 - Siapkan signing release Android yang menolak konfigurasi kosong dan alias debug, dengan template lokal dan input environment untuk CI.

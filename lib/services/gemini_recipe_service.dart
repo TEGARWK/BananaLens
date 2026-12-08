@@ -1,7 +1,7 @@
 import 'dart:convert';
 import 'dart:math' as math;
 
-import 'package:dio/dio.dart';
+import 'package:firebase_ai/firebase_ai.dart';
 import 'package:fruitlens/data/models/recipe.dart';
 
 /// Contract for generating structured recipes from scan results via LLM.
@@ -15,29 +15,35 @@ abstract class LiveRecipeGenerator {
   });
 }
 
-/// Live Gemini REST implementation of [LiveRecipeGenerator] using [Dio],
-/// completely separate from Chat AI Assistant.
+/// Generates structured recipe suggestions through the injected AI transport.
 class GeminiRecipeService implements LiveRecipeGenerator {
-  GeminiRecipeService({
-    required String apiKey,
-    String modelName = 'gemini-3.5-flash-lite',
-    Dio? client,
-  }) : _apiKey = apiKey,
-       _modelName = modelName,
-       _client =
-           client ??
-           Dio(
-             BaseOptions(
-               connectTimeout: const Duration(seconds: 10),
-               receiveTimeout: const Duration(seconds: 15),
-             ),
-           );
+  GeminiRecipeService(this._generate);
 
-  final String _apiKey;
-  final String _modelName;
-  final Dio _client;
+  final Future<String?> Function(String) _generate;
   final List<String> _recentNames = <String>[];
   final math.Random _random = math.Random();
+
+  static final responseSchema = Schema.object(
+    properties: {
+      'fruit': Schema.string(),
+      'ripeness_bucket': Schema.string(),
+      'recipes': Schema.array(
+        minItems: 1,
+        maxItems: 2,
+        items: Schema.object(
+          properties: {
+            'name': Schema.string(),
+            'type': Schema.enumString(enumValues: ['food', 'drink']),
+            'prep_time': Schema.string(),
+            'difficulty': Schema.string(),
+            'ingredients': Schema.array(items: Schema.string(), minItems: 1),
+            'steps': Schema.array(items: Schema.string(), minItems: 1),
+            'safety_notes': Schema.string(nullable: true),
+          },
+        ),
+      ),
+    },
+  );
 
   static const List<String> _themeAngles = <String>[
     'sarapan praktis & mengenyangkan',
@@ -56,10 +62,6 @@ class GeminiRecipeService implements LiveRecipeGenerator {
     required double confidence,
     RecipePreference preference = RecipePreference.any,
   }) async {
-    if (_apiKey.trim().isEmpty) {
-      throw StateError('GEMINI_API_KEY belum dikonfigurasi');
-    }
-
     final pct = (confidence * 100).toStringAsFixed(0);
     final angle = _themeAngles[_random.nextInt(_themeAngles.length)];
     final prompt = _buildPrompt(
@@ -72,111 +74,45 @@ class GeminiRecipeService implements LiveRecipeGenerator {
       avoidNames: _recentNames,
     );
 
-    final candidateModels = <String>{
-      _modelName.trim(),
-      'gemini-2.5-flash-lite',
-      'gemini-3.5-flash',
-    }.toList(growable: false);
-
-    DioException? lastDioError;
-    for (final model in candidateModels) {
-      try {
-        final generated = await _requestModel(
-          model: model,
-          prompt: prompt,
-          fruitId: fruitId,
-          bucket: bucket,
-        );
-        for (final r in generated) {
-          _recentNames.add(r.name);
-        }
-        while (_recentNames.length > 10) {
-          _recentNames.removeAt(0);
-        }
-        return generated;
-      } on DioException catch (e) {
-        final code = e.response?.statusCode;
-        lastDioError = e;
-        // Retry with fallback model on transient server overload or rate limit.
-        if (code == 503 || code == 500 || code == 429) {
-          await Future<void>.delayed(const Duration(milliseconds: 400));
-          continue;
-        }
-        rethrow;
-      }
+    final response = await _generate(prompt);
+    if (response == null || response.trim().isEmpty) {
+      throw const FormatException('Empty recipe result');
     }
-
-    throw lastDioError!;
-  }
-
-  Future<List<Recipe>> _requestModel({
-    required String model,
-    required String prompt,
-    required String fruitId,
-    required RipenessBucket bucket,
-  }) async {
-    final url =
-        'https://generativelanguage.googleapis.com/v1beta/models/$model:generateContent';
-
-    final response = await _client.post<Map<String, dynamic>>(
-      url,
-      options: Options(
-        contentType: Headers.jsonContentType,
-        headers: {'x-goog-api-key': _apiKey.trim()},
-        followRedirects: false,
-      ),
-      data: <String, Object?>{
-        'contents': <Object?>[
-          <String, Object?>{
-            'parts': <Object?>[
-              <String, Object?>{'text': prompt},
-            ],
-          },
-        ],
-        'generationConfig': <String, Object?>{
-          'responseMimeType': 'application/json',
-          'temperature': 1.15,
-          'topP': 0.95,
-        },
-      },
+    final recipes = parseAndValidateResponse(
+      response,
+      fruitId: fruitId,
+      bucket: bucket,
+      preference: preference,
     );
-
-    final body = response.data;
-    if (body == null) {
-      throw const FormatException('Respons kosong dari Gemini');
+    _recentNames.addAll(recipes.map((recipe) => recipe.title));
+    if (_recentNames.length > 10) {
+      _recentNames.removeRange(0, _recentNames.length - 10);
     }
-
-    final candidates = body['candidates'] as List<Object?>?;
-    if (candidates == null || candidates.isEmpty) {
-      throw const FormatException('Tidak ada kandidat respons dari Gemini');
-    }
-
-    final firstCandidate = candidates.first as Map<String, Object?>;
-    final content = firstCandidate['content'] as Map<String, Object?>?;
-    final parts = content?['parts'] as List<Object?>?;
-    final rawText = (parts?.first as Map<String, Object?>?)?['text'] as String?;
-
-    if (rawText == null || rawText.trim().isEmpty) {
-      throw const FormatException('Teks respons Gemini kosong');
-    }
-
-    return parseAndValidateResponse(rawText, fruitId: fruitId, bucket: bucket);
+    return recipes;
   }
 
   static List<Recipe> parseAndValidateResponse(
     String rawJson, {
     required String fruitId,
     required RipenessBucket bucket,
+    RecipePreference preference = RecipePreference.any,
   }) {
     final cleaned = rawJson
         .replaceAll(RegExp(r'^```json\s*', multiLine: true), '')
         .replaceAll(RegExp(r'^```\s*', multiLine: true), '')
         .trim();
 
-    final decoded = jsonDecode(cleaned) as Map<String, Object?>;
+    final decoded = jsonDecode(cleaned);
+    if (decoded is! Map<String, Object?> ||
+        decoded['fruit'] != fruitId ||
+        decoded['ripeness_bucket'] != bucket.dbValue) {
+      throw const FormatException('Recipe result does not match the scan');
+    }
     final rawRecipes = decoded['recipes'];
-    if (rawRecipes is! List<Object?> || rawRecipes.isEmpty) {
-      throw const FormatException('Missing or empty recipes list');
+    if (rawRecipes is! List<Object?> ||
+        rawRecipes.isEmpty ||
+        rawRecipes.length > 2) {
+      throw const FormatException('Invalid recipe list size');
     }
 
     final now = DateTime.now();
@@ -184,32 +120,37 @@ class GeminiRecipeService implements LiveRecipeGenerator {
 
     for (var i = 0; i < rawRecipes.length; i++) {
       final item = rawRecipes[i];
-      if (item is! Map<String, Object?>) continue;
+      if (item is! Map<String, Object?>) {
+        throw const FormatException('Invalid recipe item');
+      }
 
       final name = (item['name'] as String?)?.trim();
       final typeStr = (item['type'] as String?)?.trim().toLowerCase();
       final ingredients = (item['ingredients'] as List<Object?>?)
-          ?.map((e) => e.toString().trim())
-          .where((e) => e.isNotEmpty)
+          ?.map((e) => (e as String).trim())
           .toList(growable: false);
       final steps = (item['steps'] as List<Object?>?)
-          ?.map((e) => e.toString().trim())
-          .where((e) => e.isNotEmpty)
+          ?.map((e) => (e as String).trim())
           .toList(growable: false);
       final safetyNotes = (item['safety_notes'] as String?)?.trim();
 
       if (name == null ||
           name.isEmpty ||
+          (typeStr != 'food' && typeStr != 'drink') ||
+          (preference == RecipePreference.food && typeStr != 'food') ||
+          (preference == RecipePreference.drink && typeStr != 'drink') ||
           ingredients == null ||
           ingredients.isEmpty ||
+          ingredients.any((item) => item.isEmpty) ||
           steps == null ||
-          steps.isEmpty) {
-        continue;
+          steps.isEmpty ||
+          steps.any((item) => item.isEmpty)) {
+        throw const FormatException('Invalid recipe contents');
       }
 
       if (bucket == RipenessBucket.unripe &&
           (safetyNotes == null || safetyNotes.isEmpty)) {
-        continue;
+        throw const FormatException('Missing unripe fruit safety notes');
       }
 
       final type = typeStr == 'drink' ? RecipeType.drink : RecipeType.food;
@@ -230,7 +171,7 @@ class GeminiRecipeService implements LiveRecipeGenerator {
           safetyNotes: safetyNotes == null || safetyNotes.isEmpty
               ? null
               : safetyNotes,
-          isReviewed: true,
+          isReviewed: false,
           source: RecipeSource.ai,
           createdAt: now,
           updatedAt: now,
@@ -238,9 +179,6 @@ class GeminiRecipeService implements LiveRecipeGenerator {
       );
     }
 
-    if (results.isEmpty) {
-      throw const FormatException('No valid recipes parsed from Gemini JSON');
-    }
     return results;
   }
 
@@ -305,6 +243,7 @@ KEMBALIKAN HANYA JSON VALID dengan schema persis seperti ini:
 Aturan wajib:
 - "type" hanya boleh "food" atau "drink".
 - "ingredients" dan "steps" harus array string tidak kosong.
+- Jelaskan alergen yang relevan di safety_notes. Jangan sarankan makan buah busuk atau berjamur.
 - Jika ripeness_bucket adalah "unripe", "safety_notes" TIDAK BOLEH null dan harus berisi catatan keamanan pengolahan yang jelas.
 ''';
   }

@@ -1,20 +1,14 @@
+import 'package:firebase_ai/firebase_ai.dart';
+import 'package:fruitlens/core/constants/app_strings.dart';
 import 'package:fruitlens/data/models/chat_turn.dart';
 import 'package:fruitlens/services/chat_service.dart';
-import 'package:google_generative_ai/google_generative_ai.dart';
+import 'package:fruitlens/services/firebase_ai_transport.dart';
 
-/// Production [ChatService] backed by Google's Gemini Generative AI API.
+/// Production [ChatService] backed by Firebase AI Logic.
 class GeminiChatService implements ChatService {
-  GeminiChatService({
-    required String apiKey,
-    String modelName = 'gemini-3.5-flash-lite',
-    GenerativeModel? model,
-  }) : _apiKey = apiKey,
-       _injectedModel = model,
-       _modelName = modelName;
+  GeminiChatService(this._generate);
 
-  final String _apiKey;
-  final String _modelName;
-  final GenerativeModel? _injectedModel;
+  final Future<String?> Function(List<Content>) _generate;
 
   static const String systemInstruction = '''
 Anda adalah BananaLens AI, asisten ahli kematangan, nutrisi, dan kuliner pisang Indonesia yang ramah, ringkas, dan berbasis kesehatan.
@@ -38,26 +32,12 @@ ATURAN PERCAKAPAN & GAYA BAHASA:
 4. Gunakan poin-poin (bullet points) jika menjelaskan resep atau langkah-langkah agar nyaman dan rapi dibaca di layar HP.
 ''';
 
-  GenerativeModel get _model =>
-      _injectedModel ??
-      GenerativeModel(
-        model: _modelName,
-        apiKey: _apiKey,
-        systemInstruction: Content.system(systemInstruction),
-      );
-
   @override
   Future<String> send({
     required List<ChatTurn> history,
     required String message,
     String? scanContext,
   }) async {
-    if (_apiKey.trim().isEmpty) {
-      throw const ChatFailure(
-        'Kunci API Gemini belum dikonfigurasi untuk sesi akademik.',
-      );
-    }
-
     try {
       final contents = <Content>[];
 
@@ -88,20 +68,26 @@ ATURAN PERCAKAPAN & GAYA BAHASA:
 
       contents.add(Content.text(promptWithContext));
 
-      final response = await _model.generateContent(contents);
-      final text = response.text?.trim();
+      final text = (await _generate(contents))?.trim();
 
       if (text == null || text.isEmpty) {
-        throw const ChatFailure('Tidak mendapatkan balasan dari asisten AI.');
+        throw const ChatFailure(AppStrings.aiEmptyReply);
       }
 
       return text;
     } on ChatFailure {
       rethrow;
+    } on AiFailure catch (error) {
+      throw ChatFailure(switch (error.kind) {
+        AiFailureKind.offline => AppStrings.aiOffline,
+        AiFailureKind.timeout => AppStrings.aiTimeout,
+        AiFailureKind.quota => AppStrings.aiQuota,
+        AiFailureKind.attestation => AppStrings.aiDeviceUnavailable,
+        AiFailureKind.invalid => AppStrings.aiEmptyReply,
+        AiFailureKind.unavailable => AppStrings.aiUnavailable,
+      });
     } catch (_) {
-      throw const ChatFailure(
-        'Gagal berkomunikasi dengan Gemini. Coba lagi sebentar.',
-      );
+      throw const ChatFailure(AppStrings.aiUnavailable);
     }
   }
 }

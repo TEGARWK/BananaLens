@@ -445,4 +445,40 @@ void main() {
     expect(recipes.first.type, RecipeType.drink);
     expect(recipes.first.ripenessBucket, RipenessBucket.veryRipe);
   });
+
+  test('structured output rejects wrong fruit and non-string ingredients', () {
+    for (final (fruit, ingredients) in [
+      ('apple', '["pisang"]'),
+      ('banana', '[42]'),
+    ]) {
+      expect(
+        () => GeminiRecipeService.parseAndValidateResponse(
+          '{"fruit":"$fruit","ripeness_bucket":"ripe","recipes":[{"name":"Jus","type":"drink","ingredients":$ingredients,"steps":["Blender"]}]}',
+          fruitId: 'banana',
+          bucket: RipenessBucket.ripe,
+        ),
+        throwsA(anyOf(isA<FormatException>(), isA<TypeError>())),
+      );
+    }
+  });
+
+  test('rotten scan never reaches Gemini or returns backup recipes', () async {
+    final live = _FakeLiveGenerator(shouldThrow: true);
+    final service = RecipeGatingService(
+      fruitInfoRepository: _StubFruitRepo(),
+      recipeRepository: _StubRecipeRepo(),
+      liveRecipeGenerator: live,
+    );
+    final result = await service.fetchRecipesForScan(
+      outcome: const ScanSuccess(
+        fruitLabel: 'banana',
+        ripenessLabel: 'rotten',
+        fruitConfidence: 0.95,
+        ripenessConfidence: 0.95,
+      ),
+      bucket: RipenessBucket.ripe,
+    );
+    expect(live.callCount, 0);
+    expect(result.recipes, isEmpty);
+  });
 }

@@ -12,7 +12,29 @@ abstract final class AppStrings {
   static const windowsLocalAccount =
       'Akun dan riwayat tersimpan di komputer ini. Masuk dengan Google dan sinkronisasi cloud tidak tersedia.';
   static const chatDemo = 'DEMO OFFLINE';
-  static const chatAcademic = 'GEMINI AI · MODE AKADEMIK';
+  static const chatLive = 'GEMINI AI';
+  static const aiOffline =
+      'Gemini AI perlu internet. Periksa koneksi dan coba lagi.';
+  static const aiTimeout = 'Gemini AI belum merespons. Coba lagi.';
+  static const aiQuota = 'Kuota Gemini AI sedang habis. Coba lagi nanti.';
+  static const aiDeviceUnavailable =
+      'Gemini AI belum tersedia untuk perangkat ini.';
+  static const aiEmptyReply =
+      'Gemini AI tidak memberikan balasan yang dapat ditampilkan.';
+  static const aiUnavailable =
+      'Gemini AI sedang tidak tersedia. Coba lagi nanti.';
+  static const aiDiscardFruit =
+      'Pisang busuk sebaiknya dibuang dan tidak digunakan untuk resep.';
+  static const recipeAiOffline =
+      'Tidak ada koneksi internet. Menampilkan resep lokal.';
+  static const recipeAiQuota =
+      'Kuota resep Gemini habis. Menampilkan resep lokal.';
+  static const recipeAiTimeout =
+      'Gemini belum merespons. Menampilkan resep lokal.';
+  static const recipeAiDevice =
+      'Gemini belum tersedia untuk perangkat ini. Menampilkan resep lokal.';
+  static const recipeAiFallback =
+      'Resep Gemini belum tersedia. Menampilkan resep lokal.';
   static const chatDemoDescription =
       'Jawaban contoh tersedia tanpa koneksi Gemini.';
   static const windowsScanEngine = 'TFLite Banana Gate + MobileNetV3 + SVM';
