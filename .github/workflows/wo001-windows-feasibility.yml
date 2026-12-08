@@ -7,6 +7,7 @@ permissions:
 
 jobs:
   windows-x64:
+    if: github.ref != 'refs/heads/feature/secure-ci-cd'
     runs-on: windows-2025-vs2026
     timeout-minutes: 90
     defaults:
@@ -102,3 +103,13 @@ jobs:
           path: ${{ runner.temp }}/wo001-package/*
           if-no-files-found: error
           retention-days: 7
+
+  android-signing-smoke:
+    if: github.ref == 'refs/heads/feature/secure-ci-cd'
+    permissions: {}
+    uses: ./.github/workflows/wo003-android-signing-smoke.yml
+    secrets:
+      ANDROID_KEYSTORE_BASE64: ${{ secrets.ANDROID_KEYSTORE_BASE64 }}
+      ANDROID_KEYSTORE_PASSWORD: ${{ secrets.ANDROID_KEYSTORE_PASSWORD }}
+      ANDROID_KEY_ALIAS: ${{ secrets.ANDROID_KEY_ALIAS }}
+      ANDROID_KEY_PASSWORD: ${{ secrets.ANDROID_KEY_PASSWORD }}

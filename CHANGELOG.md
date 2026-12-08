@@ -5,6 +5,19 @@
 
 ---
 
+## Selasa, 8 Desember 2026 — Final QC-003
+
+- Catat persetujuan Final QC-003 dengan 22/22 kriteria diterima dan billed amount GitHub Actions $0 berdasarkan tinjauan Project Owner.
+
+---
+
+## Selasa, 8 Desember 2026 — WO-003
+
+- Tambahkan probe signing Android yang memverifikasi sertifikat release di runner GitHub, membersihkan file sementara, dan tidak menghasilkan artefak distribusi.
+- Dokumentasikan audit keamanan, pemeriksaan signing dan rancangan pipeline untuk WO-004.
+
+---
+
 ## Selasa, 8 Desember 2026 — Final QC-002A
 
 - Catat hasil pengujian Project Owner yang menutup Final QC-002A dengan 22/22 kriteria diterima dan mengaktifkan Feature Freeze.
