@@ -5,6 +5,13 @@
 
 ---
 
+## Selasa, 8 Desember 2026 — WO-005 dan persiapan WO-006
+
+- Catat Final QC-004 dengan 29/29 kriteria diterima dan Final QC-005 dengan 25/25 skenario OAT lulus menurut Project Owner.
+- Catat billed amount $0 pasca-WO-004 serta persetujuan distribusi ZIP Windows berisi EXE tanpa Authenticode.
+
+---
+
 ## Selasa, 8 Desember 2026 — WO-004
 
 - Tambahkan quality checks otomatis dan distribusi manual Android serta Windows dengan validasi artefak, checksum, dan retensi tiga hari.

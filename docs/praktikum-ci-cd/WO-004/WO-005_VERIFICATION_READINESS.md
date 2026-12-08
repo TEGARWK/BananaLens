@@ -1,6 +1,6 @@
 # Rencana verifikasi fisik WO-005
 
-**Status runtime NOT RUN.** Gunakan dua artefak cloud yang tertera di manifest WO-004. Simpan versi, SHA-256, source commit, model perangkat, versi OS, waktu uji, dan bukti yang sudah menyamarkan identitas akun. [Manifest artefak](WO-004_ARTIFACT_MANIFEST.md)
+Checklist ini dibuat sebelum uji fisik dijalankan. Project Owner kemudian melaporkan **25/25 PASS** untuk artefak yang disebut di bawah. [Hasil OAT](../WO-005/WO-005_REPORT.md) · [Manifest artefak](WO-004_ARTIFACT_MANIFEST.md)
 
 ## Android
 

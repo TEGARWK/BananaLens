@@ -1,6 +1,8 @@
 # WO-004 — Pipeline otomatis Android dan Windows
 
-**COMPLETED WITH NOTES. P0 22/22 PASS, P1 7/7 PASS.** Satu run cloud pada `4e58fc7` membangun kedua platform. Artefak berhasil diunggah, diunduh ulang, dan diverifikasi secara teknis. Billed amount pasca-run menunggu data akun. Pengujian fisik disiapkan untuk WO-005. [Run distribusi](https://github.com/TEGARWK/BananaLens/actions/runs/48063771642)
+**COMPLETED WITH NOTES. P0 22/22 PASS, P1 7/7 PASS.** Satu run cloud pada `4e58fc7` membangun kedua platform. Artefak berhasil diunggah, diunduh ulang, dan diverifikasi secara teknis. [Run distribusi](https://github.com/TEGARWK/BananaLens/actions/runs/48063771642)
+
+**Final QC-004 PASS WITH NOTES / APPROVED, 29/29 diterima.** Setelah verifikasi teknis di atas, Project Owner melaporkan OAT fisik Android 15/15 dan Windows 10/10, menerima Windows Authenticode `NotSigned`, dan mengonfirmasi billed amount Actions pasca-WO-004 **$0**. Feature Freeze **ACTIVE**. [Final QC-005](../WO-005/WO-005_FINAL_QC.md)
 
 ## Baseline dan Git
 
@@ -14,7 +16,7 @@ Final QC-003 **PASS / APPROVED, 22/22** berdasarkan persetujuan Project Owner. A
 
 ## Anggaran
 
-Repo publik, runner standar, dan plan Firebase Spark mengikuti baseline yang disetujui. Pemeriksaan owner pada 8 Desember mencatat **billed amount $0**, walau gross usage tercatat $0,73 pada 7 Desember dan kurang dari $0,01 pada 8 Desember. Penyimpanan artefak aktif naik dari tiga kontainer dengan 103.600.327 byte menjadi lima dengan 205.456.490 byte. Kedua kontainer WO-004 memiliki retensi tiga hari. Tidak ada billing atau layanan berbayar yang diaktifkan. Billed amount pasca-run masih menunggu data billing akun. [GitHub Actions billing](https://docs.github.com/en/billing/concepts/product-billing/github-actions)
+Repo publik, runner standar, dan plan Firebase Spark mengikuti baseline yang disetujui. Pemeriksaan awal owner pada 8 Desember mencatat billed amount $0, dengan gross usage $0,73 pada 7 Desember dan kurang dari $0,01 pada 8 Desember. Penyimpanan artefak aktif naik dari 103.600.327 menjadi 205.456.490 byte. Kedua kontainer WO-004 memiliki retensi tiga hari. Owner mengonfirmasi ulang **billed amount $0** setelah run WO-004. [GitHub Actions billing](https://docs.github.com/en/billing/concepts/product-billing/github-actions)
 
 ## Acceptance
 

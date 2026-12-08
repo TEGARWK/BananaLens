@@ -1,6 +1,6 @@
 # Manifest artefak WO-004
 
-Run distribusi `48063771642` memakai `refs/heads/feature/automated-ci-cd` dan commit `4e58fc77801493ededaadc1068738ac232733a3d`. Versi sumber `1.0.0+1`. File biner disimpan di direktori QA lokal yang diabaikan Git. Runtime perangkat fisik **NOT RUN**. [GitHub Actions](https://github.com/TEGARWK/BananaLens/actions/runs/48063771642)
+Run distribusi `48063771642` memakai `refs/heads/feature/automated-ci-cd` dan commit `4e58fc77801493ededaadc1068738ac232733a3d`. Versi sumber `1.0.0+1`. File biner disimpan di direktori QA lokal yang diabaikan Git. Owner kemudian melaporkan runtime perangkat fisik **25/25 PASS** melalui WO-005. [GitHub Actions](https://github.com/TEGARWK/BananaLens/actions/runs/48063771642) · [Hasil OAT](../WO-005/WO-005_REPORT.md)
 
 ## Android
 
