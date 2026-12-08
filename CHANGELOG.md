@@ -5,6 +5,12 @@
 
 ---
 
+## Selasa, 8 Desember 2026 — BananaLens v1.0.0
+
+- Publikasikan APK Android release dan ZIP Windows x64 yang lulus OAT. Catat verifikasi unduhan publik, checksum dan provenance tag.
+
+---
+
 ## Selasa, 8 Desember 2026 — WO-005 dan persiapan WO-006
 
 - Catat Final QC-004 dengan 29/29 kriteria diterima dan Final QC-005 dengan 25/25 skenario OAT lulus menurut Project Owner.
