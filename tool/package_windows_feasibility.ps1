@@ -1,7 +1,8 @@
 param(
     [string] $ReleaseDirectory = "$PSScriptRoot/../build/windows/x64/runner/Release",
     [Parameter(Mandatory)]
-    [string] $OutputDirectory
+    [string] $OutputDirectory,
+    [switch] $Production
 )
 
 $ErrorActionPreference = 'Stop'
@@ -32,10 +33,10 @@ $files = @(Get-ChildItem -LiteralPath $release -File -Force -Recurse)
 if (-not ($files | Where-Object Name -Like '*sqlite*.dll')) {
     throw 'SQLite native runtime is missing.'
 }
-if ($files | Where-Object Name -Match '^(\.env(?:\..*)?|key\.properties|.*\.(?:jks|keystore|p12|pfx))$') {
+if ($files | Where-Object Name -Match '^(\.env(?:\..*)?|key\.properties|.*\.(?:jks|keystore|p12|pfx)|.*(?:service[-_]account|firebase-adminsdk).*\.json)$') {
     throw 'Build bundle contains a forbidden configuration or key file.'
 }
-$credentialPattern = 'AIza[0-9A-Za-z_-]{35}|-----BEGIN (?:[A-Z]+ )*PRIVATE KEY-----|github_pat_[0-9A-Za-z_]{30,}|gh[opurs]_[0-9A-Za-z]{30,}'
+$credentialPattern = 'AIza[0-9A-Za-z_-]{35}|-----BEGIN (?:[A-Z]+ )*PRIVATE KEY-----|github_pat_[0-9A-Za-z_]{30,}|gh[opurs]_[0-9A-Za-z]{30,}|"type"\s*:\s*"service_account"|FIREBASE_APP_CHECK_DEBUG_TOKEN\s*[:=]\s*[^0-9a-f]?[0-9a-f-]{36}'
 foreach ($file in $files) {
     $content = [Text.Encoding]::Latin1.GetString([IO.File]::ReadAllBytes($file.FullName))
     if ($content -cmatch $credentialPattern) {
@@ -48,7 +49,18 @@ if (-not (Select-String -LiteralPath "$release/blobs/PROVENANCE.txt" -SimpleMatc
 }
 
 New-Item -ItemType Directory -Force -Path $output | Out-Null
-$archive = Join-Path $output 'BananaLens-Windows-x64-feasibility.zip'
+$filename = 'BananaLens-Windows-x64-feasibility.zip'
+$checksumName = 'zip.sha256'
+if ($Production) {
+    $specification = Get-Content -LiteralPath "$PSScriptRoot/../pubspec.yaml" -Raw
+    $version = [regex]::Match($specification, '(?m)^version:\s*(\d+\.\d+\.\d+)\+(\d+)\s*$')
+    if (-not $version.Success) { throw 'Invalid pubspec release version.' }
+    $versionName = $version.Groups[1].Value
+    $buildNumber = $version.Groups[2].Value
+    $filename = "BananaLens-$versionName-windows-x64.zip"
+    $checksumName = "$filename.sha256"
+}
+$archive = Join-Path $output $filename
 Compress-Archive -Path "$release/*" -DestinationPath $archive -Force
 $extracted = Join-Path ([IO.Path]::GetTempPath()) ("BananaLens-extracted-" + [guid]::NewGuid())
 Expand-Archive -LiteralPath $archive -DestinationPath $extracted
@@ -57,6 +69,26 @@ foreach ($file in $files) {
     $originalHash = (Get-FileHash -LiteralPath $file.FullName).Hash
     $extractedHash = (Get-FileHash -LiteralPath (Join-Path $extracted $relativePath)).Hash
     if ($originalHash -ne $extractedHash) { throw "ZIP changed bundle file: $relativePath" }
+}
+
+$extractedExe = Join-Path $extracted 'BananaLens.exe'
+if ($Production) {
+    $exe = Get-Item -LiteralPath $extractedExe
+    $expectedVersion = "$versionName.$buildNumber"
+    if ($exe.VersionInfo.FileVersion -ne $expectedVersion -or $exe.VersionInfo.ProductVersion -ne $expectedVersion) {
+        throw 'Windows EXE version differs from pubspec.'
+    }
+    $pe = [IO.BinaryReader]::new([IO.File]::OpenRead($exe.FullName))
+    try {
+        if ($pe.ReadUInt16() -ne 0x5a4d) { throw 'Windows bundle is missing a PE executable.' }
+        $pe.BaseStream.Position = 0x3c
+        $pe.BaseStream.Position = $pe.ReadInt32()
+        if ($pe.ReadUInt32() -ne 0x00004550 -or $pe.ReadUInt16() -ne 0x8664) {
+            throw 'Windows EXE is not x64.'
+        }
+    } finally {
+        $pe.Dispose()
+    }
 }
 
 Add-Type -TypeDefinition @'
@@ -88,7 +120,7 @@ public static class BananaLensWindowProbe {
     }
 }
 '@
-$process = Start-Process -FilePath (Join-Path $extracted 'BananaLens.exe') `
+$process = Start-Process -FilePath $extractedExe `
     -WorkingDirectory ([IO.Path]::GetTempPath()) -WindowStyle Hidden -PassThru
 try {
     for ($attempt = 0; $attempt -lt 25; $attempt++) {
@@ -118,6 +150,33 @@ $files | ForEach-Object {
 } | Sort-Object | Set-Content -Encoding ascii (Join-Path $output 'bundle-files.sha256')
 $hash = (Get-FileHash -LiteralPath $archive).Hash
 "$hash  $([IO.Path]::GetFileName($archive))" |
-    Set-Content -Encoding ascii (Join-Path $output 'zip.sha256')
-Copy-Item -LiteralPath "$release/blobs/PROVENANCE.txt" -Destination $output
-Get-Content -LiteralPath (Join-Path $output 'zip.sha256')
+    Set-Content -Encoding ascii (Join-Path $output $checksumName)
+Get-Content -LiteralPath (Join-Path $output $checksumName)
+
+if ($Production) {
+    $metadata = [ordered]@{
+        platform = 'Windows x64'
+        version = $versionName
+        buildNumber = [int]$buildNumber
+        architecture = 'PE x64'
+        authenticode = (Get-AuthenticodeSignature -LiteralPath $extractedExe).Status.ToString()
+        filename = $filename
+        bytes = (Get-Item -LiteralPath $archive).Length
+        sha256 = $hash.ToLowerInvariant()
+        entriesScanned = $files.Count
+        sourceCommit = $env:GITHUB_SHA
+        ref = $env:GITHUB_REF
+        runId = $env:GITHUB_RUN_ID
+        verifiedAtUtc = [DateTime]::UtcNow.ToString('o')
+        verification = 'PASS: version, architecture, manifest, archive inspection and extracted startup'
+    } | ConvertTo-Json -Compress
+    "WO-004 BUILD METADATA $metadata"
+    if ($env:GITHUB_STEP_SUMMARY) {
+        @('### Windows release', '', '```json', $metadata, '```') >> $env:GITHUB_STEP_SUMMARY
+    }
+    if ($env:GITHUB_OUTPUT) {
+        @("version=$versionName", "filename=$filename") >> $env:GITHUB_OUTPUT
+    }
+} else {
+    Copy-Item -LiteralPath "$release/blobs/PROVENANCE.txt" -Destination $output
+}

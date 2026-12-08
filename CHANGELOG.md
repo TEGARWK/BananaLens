@@ -5,6 +5,20 @@
 
 ---
 
+## Selasa, 8 Desember 2026 — WO-005 dan persiapan WO-006
+
+- Catat Final QC-004 dengan 29/29 kriteria diterima dan Final QC-005 dengan 25/25 skenario OAT lulus menurut Project Owner.
+- Catat billed amount $0 pasca-WO-004 serta persetujuan distribusi ZIP Windows berisi EXE tanpa Authenticode.
+
+---
+
+## Selasa, 8 Desember 2026 — WO-004
+
+- Tambahkan quality checks otomatis dan distribusi manual Android serta Windows dengan validasi artefak, checksum, dan retensi tiga hari.
+- Pakai ulang pemeriksaan SQLite, TFLite, dan startup Windows serta signing Android yang gagal tertutup.
+
+---
+
 ## Selasa, 8 Desember 2026 — Final QC-003
 
 - Catat persetujuan Final QC-003 dengan 22/22 kriteria diterima dan billed amount GitHub Actions $0 berdasarkan tinjauan Project Owner.
