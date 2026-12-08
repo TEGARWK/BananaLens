@@ -1,0 +1,86 @@
+name: WO-003 Android signing probe
+
+on:
+  workflow_call:
+    secrets:
+      ANDROID_KEYSTORE_BASE64:
+        required: true
+      ANDROID_KEYSTORE_PASSWORD:
+        required: true
+      ANDROID_KEY_ALIAS:
+        required: true
+      ANDROID_KEY_PASSWORD:
+        required: true
+
+permissions: {}
+
+jobs:
+  verify-release-key:
+    if: github.event_name == 'workflow_dispatch' && github.repository == 'TEGARWK/BananaLens' && github.ref == 'refs/heads/feature/secure-ci-cd'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    steps:
+      - name: Sign and verify a disposable JAR
+        shell: bash
+        env:
+          ANDROID_KEYSTORE_BASE64: ${{ secrets.ANDROID_KEYSTORE_BASE64 }}
+          ANDROID_KEYSTORE_PASSWORD: ${{ secrets.ANDROID_KEYSTORE_PASSWORD }}
+          ANDROID_KEY_ALIAS: ${{ secrets.ANDROID_KEY_ALIAS }}
+          ANDROID_KEY_PASSWORD: ${{ secrets.ANDROID_KEY_PASSWORD }}
+        run: |
+          set -euo pipefail
+          export LC_ALL=C
+          export PATH="${JAVA_HOME_17_X64:?JDK 17 is required}/bin:$PATH"
+          for name in ANDROID_KEYSTORE_BASE64 ANDROID_KEYSTORE_PASSWORD ANDROID_KEY_ALIAS ANDROID_KEY_PASSWORD; do
+            if [[ -z "${!name:-}" ]]; then
+              printf 'Missing required input: %s\n' "$name" >&2
+              exit 1
+            fi
+          done
+
+          umask 077
+          probe_dir=$(mktemp -d "$RUNNER_TEMP/bananalens-signing.XXXXXXXX")
+          cleanup() {
+            local status=$?
+            if rm -rf -- "$probe_dir" && [[ ! -e "$probe_dir" ]]; then
+              printf '%s\n' 'Temporary signing files removed.'
+            else
+              printf '%s\n' 'Temporary signing cleanup failed.' >&2
+              status=1
+            fi
+            exit "$status"
+          }
+          trap cleanup EXIT
+          trap 'exit 130' INT
+          trap 'exit 143' TERM
+
+          if ! printf '%s' "$ANDROID_KEYSTORE_BASE64" | base64 --decode > "$probe_dir/release.jks" 2>/dev/null; then
+            printf '%s\n' 'Keystore decoding failed.' >&2
+            exit 1
+          fi
+          unset ANDROID_KEYSTORE_BASE64
+          if ! keytool -list -keystore "$probe_dir/release.jks" -alias "$ANDROID_KEY_ALIAS" \
+              -storepass:env ANDROID_KEYSTORE_PASSWORD >/dev/null 2>&1; then
+            printf '%s\n' 'Keystore password or alias verification failed.' >&2
+            exit 1
+          fi
+
+          printf '%s\n' 'BananaLens signing probe' > "$probe_dir/probe.txt"
+          jar --create --file "$probe_dir/probe.jar" -C "$probe_dir" probe.txt
+          if ! jarsigner -keystore "$probe_dir/release.jks" -storepass:env ANDROID_KEYSTORE_PASSWORD \
+              -keypass:env ANDROID_KEY_PASSWORD "$probe_dir/probe.jar" "$ANDROID_KEY_ALIAS" >/dev/null 2>&1; then
+            printf '%s\n' 'Signing probe could not use the private key.' >&2
+            exit 1
+          fi
+          unset ANDROID_KEYSTORE_PASSWORD ANDROID_KEY_PASSWORD ANDROID_KEY_ALIAS
+          jarsigner -verify "$probe_dir/probe.jar" >/dev/null 2>&1
+
+          certificate=$(keytool -printcert -jarfile "$probe_dir/probe.jar" 2>/dev/null)
+          sha1=$(awk '/^[[:space:]]*SHA1:/ {gsub(/:/, "", $2); print $2}' <<< "$certificate")
+          sha256=$(awk '/^[[:space:]]*SHA256:/ {gsub(/:/, "", $2); print $2}' <<< "$certificate")
+          if [[ "$sha1" != 230DE9F094066178982535BD31C48D4A6D40E512 || \
+                "$sha256" != ED09BC61D7DAF2ABD8E9862E912737D99DAE01306765F0B3FD23AFEDC39BC6FD ]]; then
+            printf '%s\n' 'Signing certificate does not match the release baseline.' >&2
+            exit 1
+          fi
+          printf '%s\n' 'Release signature, SHA-1 and SHA-256 verified.'
