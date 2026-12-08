@@ -1,13 +1,69 @@
-name: WO-001 Windows feasibility
+name: BananaLens distribution
 
-on: workflow_dispatch
+on:
+  workflow_dispatch:
+    inputs:
+      platform:
+        description: Distribution platform (use both for a complete candidate)
+        type: choice
+        options: [both, android, windows]
+        default: both
 
 permissions:
   contents: read
 
 jobs:
+  quality:
+    if: github.repository == 'TEGARWK/BananaLens' && (github.ref == 'refs/heads/main' || github.ref == 'refs/heads/feature/automated-ci-cd')
+    uses: ./.github/workflows/quality.yml
+
+  android-release:
+    if: github.event_name == 'workflow_dispatch' && github.repository == 'TEGARWK/BananaLens' && (github.ref == 'refs/heads/main' || github.ref == 'refs/heads/feature/automated-ci-cd') && inputs.platform != 'windows'
+    needs: quality
+    runs-on: ubuntu-24.04
+    timeout-minutes: 40
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - name: Select Java 17 and check Android release tools
+        shell: bash
+        run: |
+          printf 'JAVA_HOME=%s\n' "${JAVA_HOME_17_X64:?JDK 17 is required}" >> "$GITHUB_ENV"
+          printf '%s/bin\n' "$JAVA_HOME_17_X64" >> "$GITHUB_PATH"
+          test -x "$ANDROID_HOME/build-tools/36.1.0/apksigner"
+          test -x "$ANDROID_HOME/build-tools/36.1.0/zipalign"
+          test -x "$ANDROID_HOME/build-tools/36.1.0/aapt"
+          test -s android/app/google-services.json
+          test ! -e android/key.properties
+          test ! -e .env
+      - uses: subosito/flutter-action@1a449444c387b1966244ae4d4f8c696479add0b2 # v2.23.0
+        with:
+          flutter-version: '3.41.9'
+          channel: stable
+      - name: Restore locked dependencies
+        run: flutter pub get --enforce-lockfile
+      - name: Build and verify signed Android APK
+        id: package
+        shell: bash
+        run: bash tool/ci/build_android_release.sh
+        env:
+          ANDROID_KEYSTORE_BASE64: ${{ secrets.ANDROID_KEYSTORE_BASE64 }}
+          ANDROID_KEYSTORE_PASSWORD: ${{ secrets.ANDROID_KEYSTORE_PASSWORD }}
+          ANDROID_KEY_ALIAS: ${{ secrets.ANDROID_KEY_ALIAS }}
+          ANDROID_KEY_PASSWORD: ${{ secrets.ANDROID_KEY_PASSWORD }}
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: BananaLens-${{ steps.package.outputs.version }}-android
+          path: |
+            ${{ runner.temp }}/wo004-android/${{ steps.package.outputs.filename }}
+            ${{ runner.temp }}/wo004-android/${{ steps.package.outputs.filename }}.sha256
+          if-no-files-found: error
+          retention-days: 3
+
   windows-x64:
-    if: github.ref != 'refs/heads/feature/secure-ci-cd'
+    if: github.event_name == 'workflow_dispatch' && github.repository == 'TEGARWK/BananaLens' && (github.ref == 'refs/heads/main' || github.ref == 'refs/heads/feature/automated-ci-cd') && inputs.platform != 'android'
+    needs: quality
     runs-on: windows-2025-vs2026
     timeout-minutes: 90
     defaults:
@@ -36,7 +92,7 @@ jobs:
           flutter test --no-pub --reporter expanded test/data/windows_sqlite_test.dart
           exit $LASTEXITCODE
       - name: Restore verified TensorFlow Lite C runtime
-        uses: actions/cache@0057852bfaa89a56745cba8c7296529d2fc39830 # v4
+        uses: actions/cache@caa296126883cff596d87d8935842f9db880ef25 # v5 (Node.js 24)
         with:
           path: ${{ runner.temp }}/wo001-tflite-verified
           key: wo001-tflite-2.21.0-win-x64-msvc-vs2022-mt-${{ hashFiles('tool/fetch_windows_tflite.ps1', 'tool/windows_tflite_licenses.json') }}
@@ -93,16 +149,18 @@ jobs:
           flutter --verbose build windows --release --no-pub
           exit $LASTEXITCODE
       - name: Check release bundle and startup
+        id: package
         run: |
-          ./tool/package_windows_feasibility.ps1 -OutputDirectory "$env:RUNNER_TEMP/wo001-package"
-          Copy-Item -LiteralPath "$env:RUNNER_TEMP/wo001-native.json" -Destination "$env:RUNNER_TEMP/wo001-package"
-          Copy-Item -LiteralPath "$env:RUNNER_TEMP/wo001-tflite-imports.txt" -Destination "$env:RUNNER_TEMP/wo001-package"
+          ./tool/package_windows_feasibility.ps1 -Production -OutputDirectory "$env:RUNNER_TEMP/wo004-windows"
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
-          name: BananaLens-WO001-windows-x64
-          path: ${{ runner.temp }}/wo001-package/*
+          name: BananaLens-${{ steps.package.outputs.version }}-windows-x64
+          path: |
+            ${{ runner.temp }}/wo004-windows/${{ steps.package.outputs.filename }}
+            ${{ runner.temp }}/wo004-windows/${{ steps.package.outputs.filename }}.sha256
+            ${{ runner.temp }}/wo004-windows/bundle-files.sha256
           if-no-files-found: error
-          retention-days: 7
+          retention-days: 3
 
   android-signing-smoke:
     if: github.ref == 'refs/heads/feature/secure-ci-cd'

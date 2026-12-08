@@ -5,6 +5,13 @@
 
 ---
 
+## Selasa, 8 Desember 2026 — WO-004
+
+- Tambahkan quality checks otomatis dan distribusi manual Android serta Windows dengan validasi artefak, checksum, dan retensi tiga hari.
+- Pakai ulang pemeriksaan SQLite, TFLite, dan startup Windows serta signing Android yang gagal tertutup.
+
+---
+
 ## Selasa, 8 Desember 2026 — Final QC-003
 
 - Catat persetujuan Final QC-003 dengan 22/22 kriteria diterima dan billed amount GitHub Actions $0 berdasarkan tinjauan Project Owner.
