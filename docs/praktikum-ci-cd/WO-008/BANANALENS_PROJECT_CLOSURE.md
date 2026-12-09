@@ -6,7 +6,7 @@ WO-008 menyediakan sumber laporan praktikum, materi 12 slide, narasi, demo, Q&A,
 
 ## Engineering
 
-Pengembangan fitur, distribusi Android dan Windows x64, implementasi CI/CD, publikasi kedua rilis dan verifikasi update **COMPLETE**. Dokumentasi teknis **COMPLETE WITH NOTES**. Final QC-008 **PASS WITH NOTES / APPROVED**, mencakup **38/38** kriteria baseline. Integrasi dokumentasi ke main diotorisasi. [Final QC-008](WO-008_FINAL_QC.md)
+Pengembangan fitur, distribusi Android dan Windows x64, implementasi CI/CD, publikasi kedua rilis dan verifikasi update **COMPLETE**. Dokumentasi teknis **COMPLETE WITH NOTES**. Final QC-008 **PASS WITH NOTES / APPROVED**, mencakup **38/38** kriteria baseline. Integrasi dokumentasi ke main **COMPLETE**. Status **ENGINEERING CLOSED WITH NOTES**. [Final QC-008](WO-008_FINAL_QC.md) · [Laporan penutupan](https://github.com/TEGARWK/BananaLens/blob/main/docs/praktikum-ci-cd/WO-008/WO-008_FINAL_CLOSURE_REPORT.md)
 
 Project Owner menetapkan status **APPROVED** untuk WO-000, WO-001, WO-002, WO-002A, WO-003, WO-004, WO-005, WO-006, WO-007 dan WO-008. [Indeks bukti](BANANALENS_EVIDENCE_INDEX.md)
 
