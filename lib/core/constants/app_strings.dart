@@ -41,6 +41,7 @@ abstract final class AppStrings {
   static const windowsObjectDetection = 'TFLite Banana Gate';
 
   static const String appName = 'BananaLens';
+  static const String appVersion = '1.0.1';
 
   // Navigation tabs
   static const String navHome = 'Beranda';

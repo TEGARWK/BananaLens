@@ -116,7 +116,7 @@ class ProfileScreen extends ConsumerWidget {
       ProfileMenuItem(
         icon: Icons.info_outline_rounded,
         title: 'Tentang BananaLens',
-        subtitle: 'Versi 1.0.0 · Privasi pemindaian lokal',
+        subtitle: 'Versi ${AppStrings.appVersion} · Privasi pemindaian lokal',
         onTap: () => _showInfoModal(context, isEngine: false),
       ),
     ];
@@ -312,7 +312,9 @@ class ProfileScreen extends ConsumerWidget {
               ),
               const SizedBox(height: AppDimens.s16),
               Text(
-                isEngine ? 'Engine AI On-Device' : 'BananaLens v1.0.0',
+                isEngine
+                    ? 'Engine AI On-Device'
+                    : '${AppStrings.appName} v${AppStrings.appVersion}',
                 style: theme.textTheme.titleLarge?.copyWith(
                   fontWeight: FontWeight.w800,
                 ),
