@@ -1,0 +1,5 @@
+# Audit keamanan dan anggaran WO-008
+
+Review dibatasi pada perubahan dokumentasi dan isi paket lokal. Pemindaian nama file memeriksa keystore, file signing, environment privat, service account, database, foto, binary release dan cache. Pemindaian teks memeriksa pola token GitHub, key privat, App Check debug token, material PEM, dan alamat akun QA. Pencocokan privat dilakukan secara lokal tanpa mengeluarkan nilai. Hanya nama secret CI dan fingerprint publik yang dirujuk. Release packages tetap disediakan melalui tautan resmi. [Manifest paket](WO-008_SUBMISSION_MANIFEST.md)
+
+Integritas repositori dan release diperiksa terhadap metadata GitHub dan bukti WO-007. Feature Freeze aktif. Perubahan terbatas pada README, changelog, indeks dan laporan Markdown serta metadata audit JSON. Tidak ada build distribusi tambahan. Repository publik dan konfigurasi Firebase Spark tetap mengikuti baseline. Billed amount yang dikonfirmasi owner adalah **$0 pasca-build kandidat WO-007**. Billing setelah publikasi belum dikonfirmasi. [Bukti WO-007](../WO-007/WO-007_STAGE-B_REPORT.md) · [GitHub Actions billing](https://docs.github.com/en/actions/concepts/billing-and-usage)

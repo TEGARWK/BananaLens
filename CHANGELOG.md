@@ -5,6 +5,12 @@
 
 ---
 
+## Rabu, 9 Desember 2026 — WO-008
+
+- Catat persetujuan Final QC-007 dan susun laporan akademik, materi presentasi, demo, traceability, serta indeks bukti untuk review Final QC-008.
+
+---
+
 ## 1.0.1 — Maintenance Update
 
 Rabu, 9 Desember 2026

@@ -1,0 +1,108 @@
+{
+  "main": "cfff72ee9e9f2b2baadfce8b302f9195c22e8214",
+  "sourceVersion": "1.0.1+2",
+  "latest": "v1.0.1",
+  "latestTagToMainBuildInputDiff": [],
+  "workflows": [
+    {
+      "id": 445553088,
+      "name": "Flutter quality checks",
+      "path": ".github/workflows/quality.yml",
+      "state": "active"
+    },
+    {
+      "id": 443921989,
+      "name": "BananaLens distribution",
+      "path": ".github/workflows/wo001-windows-feasibility.yml",
+      "state": "active"
+    },
+    {
+      "id": 445500124,
+      "name": "WO-003 Android signing probe",
+      "path": ".github/workflows/wo003-android-signing-smoke.yml",
+      "state": "active"
+    }
+  ],
+  "lockedDependenciesUnchanged": true,
+  "releaseOrSigningBinaryTracked": false,
+  "releases": [
+    {
+      "tag": "v1.0.0",
+      "tagObject": "18a2140ebe60698e5a18d1d67892faeedc6ecbe6",
+      "target": "4e58fc77801493ededaadc1068738ac232733a3d",
+      "id": 473780162,
+      "publishedAt": "2026-12-08T13:32:52Z",
+      "stable": true,
+      "latest": false,
+      "assets": [
+        {
+          "id": 850594333,
+          "name": "BananaLens-1.0.0-android.apk",
+          "size": 133817780,
+          "digest": "sha256:b127c8786643d4d56a29362bc370f61cd6db751a046eec337b2e03bf78a714b0",
+          "browser_download_url": "https://github.com/TEGARWK/BananaLens/releases/download/v1.0.0/BananaLens-1.0.0-android.apk"
+        },
+        {
+          "id": 850594340,
+          "name": "BananaLens-1.0.0-android.apk.sha256",
+          "size": 95,
+          "digest": "sha256:38f9bb446603c53320693db8da341d66de9d13ff0a1e6f851e39e4c8dde85c07",
+          "browser_download_url": "https://github.com/TEGARWK/BananaLens/releases/download/v1.0.0/BananaLens-1.0.0-android.apk.sha256"
+        },
+        {
+          "id": 850594341,
+          "name": "BananaLens-1.0.0-windows-x64.zip",
+          "size": 34638486,
+          "digest": "sha256:218015c8445f0d2eab23721976532030c2cdffba1228995e41d28b577a187ce4",
+          "browser_download_url": "https://github.com/TEGARWK/BananaLens/releases/download/v1.0.0/BananaLens-1.0.0-windows-x64.zip"
+        },
+        {
+          "id": 850594334,
+          "name": "BananaLens-1.0.0-windows-x64.zip.sha256",
+          "size": 100,
+          "digest": "sha256:3d998aa8bef42d4028f631c9adb6984cad88561785693a1533d8472c0ca8cc92",
+          "browser_download_url": "https://github.com/TEGARWK/BananaLens/releases/download/v1.0.0/BananaLens-1.0.0-windows-x64.zip.sha256"
+        }
+      ]
+    },
+    {
+      "tag": "v1.0.1",
+      "tagObject": "d6441dd29f212c6c5ad7f2e7ff84922031b0c647",
+      "target": "63fc6de0a35b46360de66d574c393007b0b35593",
+      "id": 474999806,
+      "publishedAt": "2026-12-09T10:20:29Z",
+      "stable": true,
+      "latest": true,
+      "assets": [
+        {
+          "id": 854832581,
+          "name": "BananaLens-1.0.1-android.apk",
+          "size": 133817784,
+          "digest": "sha256:ad54e16b719485e9ed0bbdf93ae1eab3b21f6f04c7948f44dc16c1edc721b7da",
+          "browser_download_url": "https://github.com/TEGARWK/BananaLens/releases/download/v1.0.1/BananaLens-1.0.1-android.apk"
+        },
+        {
+          "id": 854832582,
+          "name": "BananaLens-1.0.1-android.apk.sha256",
+          "size": 95,
+          "digest": "sha256:8125c1022dbd4a1af6d5f1fefa37f933a1b844a86231d41dd1866dd58b8c0c45",
+          "browser_download_url": "https://github.com/TEGARWK/BananaLens/releases/download/v1.0.1/BananaLens-1.0.1-android.apk.sha256"
+        },
+        {
+          "id": 854832575,
+          "name": "BananaLens-1.0.1-windows-x64.zip",
+          "size": 34638470,
+          "digest": "sha256:0f67e124443fc379a82c7363bfc310f4569ca6336a28ff5918b6ad89c80c8480",
+          "browser_download_url": "https://github.com/TEGARWK/BananaLens/releases/download/v1.0.1/BananaLens-1.0.1-windows-x64.zip"
+        },
+        {
+          "id": 854832577,
+          "name": "BananaLens-1.0.1-windows-x64.zip.sha256",
+          "size": 100,
+          "digest": "sha256:dd0a2471412686dae1d5ed15f73c61afbc7b47a82d0b667e75f3ddbe233955cc",
+          "browser_download_url": "https://github.com/TEGARWK/BananaLens/releases/download/v1.0.1/BananaLens-1.0.1-windows-x64.zip.sha256"
+        }
+      ]
+    }
+  ]
+}

@@ -1,0 +1,21 @@
+{
+  "repositoryInternalLinks": 258,
+  "packageInternalLinks": 158,
+  "acceptance": {
+    "p0Pass": 24,
+    "p0WithNotes": 4,
+    "p1Pass": 10
+  },
+  "slides": 12,
+  "speakerNotes": 12,
+  "questions": 31,
+  "traceabilityRows": 23,
+  "packageFiles": 36,
+  "packageBytes": 104143,
+  "checkedFiles": 62,
+  "privateMaterialScan": "PASS",
+  "allowlistedExtensions": [
+    ".md",
+    ".json"
+  ]
+}
