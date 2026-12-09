@@ -1,0 +1,7 @@
+# Audit keamanan akhir WO-007
+
+Audit pra-merge meninjau 57 commit, 814 blob teks dan 129 blob biner. Pencocokan mencakup keystore release, Base64, kedua password signing saat ini, dan key Gemini lama. Pemeriksaan pola mencakup path rahasia, private key, service account, token GitHub, dan literal debug App Check. Staging dokumentasi dan release notes ditinjau untuk pola kredensial dan data QA. Tidak ada temuan dalam cakupan pemeriksaan. Konfigurasi client Firebase dan scope secret dari Stage A tetap berlaku.
+
+APK `1.0.1+2` cocok dengan hash OAT, memiliki signature release valid, alignment 16 KiB, package `com.fruitlens.fruitlens` dan 586 entri terverifikasi. Fingerprint SHA-1 `230DE9F094066178982535BD31C48D4A6D40E512` dan SHA-256 `ED09BC61D7DAF2ABD8E9862E912737D99DAE01306765F0B3FD23AFEDC39BC6FD` sama dengan v1.0.0. Windows PE x64, FileVersion dan ProductVersion `1.0.1.2`, serta manifest 60 file cocok. EXE `NotSigned` sesuai batasan distribusi praktikum. Kedua arsip lulus audit isi dan pencocokan material signing serta key privat yang diperiksa.
+
+Source build asli `63fc6de0a35b46360de66d574c393007b0b35593` berada dalam history `main`. Diff terhadap merge terdiri dari `docs/` dan changelog. Workflow quality dan Windows tetap terpisah dari secret Android. Signing tetap fail-closed dan log Stage A mengonfirmasi cleanup. Staging hanya memuat dua biner asli dan dua checksum relatif. [Audit Stage A](WO-007_SECURITY_REPORT.md) · [Manifest rilis](WO-007_RELEASE_MANIFEST.md)
