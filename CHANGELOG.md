@@ -5,6 +5,17 @@
 
 ---
 
+## 1.0.1 — Maintenance Update
+
+Rabu, 9 Desember 2026
+
+- Perbarui version name ke `1.0.1` dan build number ke `2`.
+- Siapkan kandidat Android dan Windows melalui pipeline CI/CD yang ada.
+- Pertahankan kompatibilitas data pengguna sebagai target update. Verifikasi perangkat fisik dicatat pada Stage B.
+- Lulus OAT update menurut Project Owner. Android 15/15 dan Windows 10/10, termasuk data lama dan baru setelah restart.
+
+---
+
 ## Selasa, 8 Desember 2026 — BananaLens v1.0.0
 
 - Publikasikan APK Android release dan ZIP Windows x64 yang lulus OAT. Catat verifikasi unduhan publik, checksum dan provenance tag.

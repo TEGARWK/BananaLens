@@ -14,11 +14,11 @@ permissions:
 
 jobs:
   quality:
-    if: github.repository == 'TEGARWK/BananaLens' && (github.ref == 'refs/heads/main' || github.ref == 'refs/heads/feature/automated-ci-cd')
+    if: github.repository == 'TEGARWK/BananaLens' && (github.ref == 'refs/heads/main' || github.ref == 'refs/heads/feature/automated-ci-cd' || github.ref == 'refs/heads/feature/update-v1.0.1')
     uses: ./.github/workflows/quality.yml
 
   android-release:
-    if: github.event_name == 'workflow_dispatch' && github.repository == 'TEGARWK/BananaLens' && (github.ref == 'refs/heads/main' || github.ref == 'refs/heads/feature/automated-ci-cd') && inputs.platform != 'windows'
+    if: github.event_name == 'workflow_dispatch' && github.repository == 'TEGARWK/BananaLens' && (github.ref == 'refs/heads/main' || github.ref == 'refs/heads/feature/automated-ci-cd' || github.ref == 'refs/heads/feature/update-v1.0.1') && inputs.platform != 'windows'
     needs: quality
     runs-on: ubuntu-24.04
     timeout-minutes: 40
@@ -62,7 +62,7 @@ jobs:
           retention-days: 3
 
   windows-x64:
-    if: github.event_name == 'workflow_dispatch' && github.repository == 'TEGARWK/BananaLens' && (github.ref == 'refs/heads/main' || github.ref == 'refs/heads/feature/automated-ci-cd') && inputs.platform != 'android'
+    if: github.event_name == 'workflow_dispatch' && github.repository == 'TEGARWK/BananaLens' && (github.ref == 'refs/heads/main' || github.ref == 'refs/heads/feature/automated-ci-cd' || github.ref == 'refs/heads/feature/update-v1.0.1') && inputs.platform != 'android'
     needs: quality
     runs-on: windows-2025-vs2026
     timeout-minutes: 90

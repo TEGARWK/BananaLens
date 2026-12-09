@@ -2,6 +2,8 @@
 
 **COMPLETED WITH NOTES. P0 22/22 PASS, P1 7/7 PASS.** GitHub menampilkan `v1.0.0` sebagai Latest Release. Halaman dan empat unduhan publik lulus verifikasi anonim. Catatan penerimaan mencakup EXE Windows `NotSigned` dan metadata perangkat OAT yang belum diberikan. Tidak ada blocker publikasi. [Release resmi](https://github.com/TEGARWK/BananaLens/releases/tag/v1.0.0)
 
+**Final QC-006 PASS WITH NOTES / APPROVED, 29/29 diterima.** Project Owner menerima BananaLens v1.0.0 sebagai rilis stable resmi dan mengotorisasi persiapan kandidat WO-007. Feature Freeze **ACTIVE**.
+
 Final QC-004 **PASS WITH NOTES / APPROVED (29/29)**. Final QC-005 **PASS / APPROVED (25/25)** berdasarkan OAT Project Owner pada artefak WO-004. Android **15/15**, Windows **10/10**, 0 gagal, 0 belum diuji. Windows `NotSigned` diterima owner untuk praktikum. Feature Freeze **ACTIVE**. [Final QC-004](../WO-004/WO-004_REPORT.md) · [Final QC-005](../WO-005/WO-005_FINAL_QC.md)
 
 ## Integrasi dan provenance
