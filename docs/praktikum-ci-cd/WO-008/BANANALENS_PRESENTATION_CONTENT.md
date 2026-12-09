@@ -1,0 +1,20 @@
+# Materi presentasi BananaLens
+
+Tema target **Playful Tech — Banana Edition**, rasio **16:9**, banana yellow `#F5D51E`, cream `#FFF9E5`, charcoal `#202020`, green accent `#A6C76C` dan putih. Ini materi Markdown. Urutan mengikuti baseline WO-008; kesesuaian dengan instruksi asli menunggu review Project Manager pada Final QC-008.
+
+| Slide | Tujuan | Poin utama | Visual yang disarankan | Bukti | Waktu | Informasi yang belum tersedia |
+|---|---|---|---|---|---|---|
+| 01 — Cover | Perkenalkan aplikasi dan konteks praktikum | BananaLens · Pemindai Kematangan Pisang · Pemrograman Mobile 2 | Logo dari aset resmi repositori | [Sumber](BANANALENS_APPLICATION_OVERVIEW.md) | 20 dtk | Identitas mahasiswa, kelas, dan format cover belum dikonfirmasi |
+| 02 — Project Overview | Jelaskan masalah dan ruang lingkup | Perkiraan kematangan dari foto · Riwayat dan resep · Android dan Windows x64 | Matriks dua platform | [Sumber](BANANALENS_APPLICATION_OVERVIEW.md) | 35 dtk | Profil pengguna evaluasi eksternal belum tersedia |
+| 03 — Clean Architecture | Tunjukkan pemisahan tanggung jawab | UI → provider → kontrak layanan/repo → data · Adapter per platform | Diagram arsitektur layer | [Sumber](BANANALENS_ARCHITECTURE.md) | 35 dtk | Pembagian kelas berdasarkan source aktual |
+| 04 — State Management | Terangkan update layar dan routing | Riverpod berlangganan state · Loading, hasil dan error · GoRouter menyegarkan route saat auth berubah | Diagram state dan rute | [Sumber](BANANALENS_ARCHITECTURE.md) | 35 dtk | Cuplikan UI tambahan mengikuti demo aktual |
+| 05 — Backend & Database | Jelaskan data lokal dan cloud | SQLite schema 5 · Firebase Auth, Google dan Firestore Android · SQLite FFI dan akun lokal Windows | ERD fruits–recipes dan scan_results | [Sumber](BANANALENS_ARCHITECTURE.md) | 40 dtk | Tidak ada bukti upload foto ke cloud karena byte foto disimpan lokal |
+| 06 — Artificial Intelligence | Tunjukkan kapan layanan Gemini bekerja | Gemini Chat dan Recipe · App Check Play Integrity · Fallback sesuai jenis/kondisi layanan | Diagram request Firebase AI Logic | [Sumber](BANANALENS_AI_AND_COMPUTER_VISION.md) | 40 dtk | Kuota aktual saat demo perlu dicek |
+| 07 — Computer Vision | Uraikan dari foto hingga prediksi | Android ML Kit precheck · EfficientNet banana gate · MobileNetV3 + HSV → PCA/SVM | Diagram tahap inferensi | [Sumber](BANANALENS_AI_AND_COMPUTER_VISION.md) | 40 dtk | Dataset dan metrik validasi terkait artefak rilis NOT PROVIDED |
+| 08 — System Integration | Hubungkan fitur dengan adapter platform | UI dan Riverpod menghubungkan CV, data, dan AI · Android memiliki cloud/AI · Windows memakai jalur lokal | Diagram arsitektur dan matriks platform | [Sumber](BANANALENS_APPLICATION_OVERVIEW.md) | 35 dtk | Uji lintas seluruh perangkat tidak tersedia |
+| 09 — Code Flow | Telusuri satu foto dari event sampai hasil | ScanScreen → ScanNotifier → OnDeviceScanService → HistoryListNotifier → SQLite dan hasil | Diagram 1 slide + cuplikan ScanNotifier.scan | [Sumber](BANANALENS_CODE_FLOW.md) | 45 dtk | Gunakan nama file aktual; bukti visual fisik NOT PROVIDED |
+| 10 — CI/CD | Bedakan otomatis dan manual | Push/PR → analyze dan test · Dispatch Android+Windows · QA → tag dan release manual | Diagram pipeline, run dan dua rilis | [Sumber](BANANALENS_CI_CD_DOCUMENTATION.md) | 45 dtk | Nilai secret dikecualikan; billing pascapublikasi belum dikonfirmasi |
+| 11 — Application Demonstration | Perlihatkan hasil dan persistensi | Android dan Windows · Bandingkan dua versi · OAT awal 25/25 dan update 25/25 | Demo aktual atau tautan bukti dan manifest | [Sumber](BANANALENS_DEMO_SCRIPT.md) | 150 dtk | Tangkapan layar OAT fisik NOT PROVIDED |
+| 12 — Conclusion | Rangkum hasil dan batas pengujian | 171/171 tes · 0 analyzer issues · Stable v1.0.1 · Pembelajaran signing dan persistensi | Ringkasan evidence index | [Sumber](BANANALENS_FINAL_TEST_REPORT.md) | 25 dtk | Persetujuan Final QC-008 dan rubrik dosen masih pending |
+
+[Narasi 12 slide](BANANALENS_PRESENTATION_SPEAKER_NOTES.md) · [Demo](BANANALENS_DEMO_SCRIPT.md)
