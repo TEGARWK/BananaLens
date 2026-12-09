@@ -1,6 +1,7 @@
 # Tindakan final Project Manager dan Project Owner
 
-1. Project Manager mencocokkan laporan dan materi 12 slide terhadap rubrik asli dosen, termasuk slide Code Flow serta format pengumpulan. Tandai koreksi pada review Final QC-008.
-2. Isi nama, NIM, kelas dan detail cover yang diminta. Tambahkan model perangkat, versi OS atau bukti visual OAT hanya bila bukti asli tersedia dan layak dibagikan.
-3. Jika perlu angka billing akhir untuk laporan, cek billed amount GitHub setelah data pascapublikasi tersedia. [GitHub Billing Usage](https://github.com/settings/billing/usage)
-4. Project Owner meninjau dan menyetujui Final QC-008. Setelah persetujuan, lakukan merge dokumentasi dan pengumpulan sesuai instruksi dosen. [Final QC](WO-008_FINAL_QC.md) · [Manifest paket](WO-008_SUBMISSION_MANIFEST.md)
+1. Project Owner mengonfirmasi billed amount GitHub pascapublikasi dan penutupan akhir. [GitHub Billing Usage](https://github.com/settings/billing/usage)
+2. Project Manager bersama Project Owner mencocokkan laporan dan materi 12 slide dengan rubrik asli dosen, termasuk Code Flow dan format pengumpulan.
+3. Lengkapi identitas mahasiswa dan anggota kelompok. Tambahkan tangkapan layar aktual jika diperlukan dan layak dibagikan.
+4. Finalisasi desain PPT dan persiapkan demonstrasi serta tanya jawab. [Materi](BANANALENS_PRESENTATION_CONTENT.md) · [Demo](BANANALENS_DEMO_SCRIPT.md) · [Q&A](BANANALENS_PRESENTATION_QA.md)
+5. Kumpulkan tugas sesuai instruksi dosen setelah review akademik. [Manifest paket](WO-008_SUBMISSION_MANIFEST.md)

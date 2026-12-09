@@ -39,3 +39,5 @@ Windows EXE berstatus Authenticode `NotSigned` dan dapat memunculkan SmartScreen
 ## Dokumentasi akademik dan kredit
 
 Proyek mengintegrasikan Pemrograman Mobile 2, Visi Komputer, dan Kecerdasan Buatan di Politeknik Negeri Indramayu. Jalur A mengerjakan aplikasi Flutter dan integrasi. Jalur B mengerjakan dataset, pelatihan, serta ekspor model Computer Vision. [Indeks praktikum dan bukti](docs/praktikum-ci-cd/README.md) · [Changelog](CHANGELOG.md)
+
+Final QC-008 **PASS WITH NOTES / APPROVED**. Feature Freeze **ACTIVE**. [Status proyek](docs/praktikum-ci-cd/WO-008/BANANALENS_PROJECT_CLOSURE.md)

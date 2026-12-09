@@ -1,6 +1,6 @@
 # Manifest submission package lokal
 
-Lokasi `submission/BananaLens-Final/` di workspace, di luar commit. Mulai dari `README.md` paket. Salinan dokumen berformat Markdown dan bukti terpilih berupa JSON. Tautan antarfile disesuaikan untuk folder paket. Referensi source dan bukti di luar paket dapat dibuka dari commit baseline GitHub. Berkas aplikasi tersedia melalui rilis resmi.
+Lokasi `submission/BananaLens-Final/` di workspace, di luar commit. Mulai dari `README.md` paket. Paket berisi **36 file** Markdown dan JSON dalam 10 folder dan README.md sebagai titik awal. Tautan antarfile disesuaikan untuk folder paket. Referensi source dan bukti di luar paket dapat dibuka dari commit baseline GitHub. Berkas aplikasi tersedia melalui rilis resmi.
 
 | Folder | Isi |
 |---|---|
@@ -15,4 +15,4 @@ Lokasi `submission/BananaLens-Final/` di workspace, di luar commit. Mulai dari `
 | `09-Demonstration` | Demo, update dan kontingensi |
 | `10-Evidence-Index` | Indeks dan bukti JSON GitHub/quality/unduhan yang dipilih |
 
-Keystore, password, token, database/foto pengguna, SDK, cache dan biner APK/ZIP dikecualikan. Gunakan [v1.0.0](https://github.com/TEGARWK/BananaLens/releases/tag/v1.0.0) dan [v1.0.1](https://github.com/TEGARWK/BananaLens/releases/tag/v1.0.1) untuk unduhan aplikasi. Submission menunggu review instruksi dosen dan persetujuan Final QC-008. [Tindakan owner](WO-008_OWNER_ACTIONS.md)
+Keystore, password, token, database/foto pengguna, SDK, cache dan biner APK/ZIP dikecualikan. Gunakan [v1.0.0](https://github.com/TEGARWK/BananaLens/releases/tag/v1.0.0) dan [v1.0.1](https://github.com/TEGARWK/BananaLens/releases/tag/v1.0.1) untuk unduhan aplikasi. Final QC-008 **APPROVED**. Paket siap diserahterimakan untuk review rubrik asli. Status pengumpulan **NOT SUBMITTED**. [Tindakan owner](WO-008_OWNER_ACTIONS.md)

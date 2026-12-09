@@ -1,6 +1,6 @@
 # WO-008 — Final QC dan dokumentasi BananaLens
 
-**READY FOR FINAL PROJECT QC WITH NOTES.** P0 **28/28** (24 PASS, 4 PASS WITH NOTES), P1 **10/10 PASS**. Final QC-007 **78/78 PASS WITH NOTES / APPROVED** dan WO-007 **COMPLETED WITH NOTES**. Feature Freeze **ACTIVE**. Rilis terbaru **v1.0.1**, rilis sebelumnya **v1.0.0**. [Keputusan QC-007](../WO-007/WO-007_FINAL_QC.md)
+Pada akhir penyusunan dokumentasi, WO-008 berstatus **READY FOR FINAL PROJECT QC WITH NOTES**. P0 **28/28** (24 PASS, 4 PASS WITH NOTES), P1 **10/10 PASS**. Final QC-007 **78/78 PASS WITH NOTES / APPROVED** dan WO-007 **COMPLETED WITH NOTES**. Feature Freeze **ACTIVE**. Rilis terbaru **v1.0.1**, rilis sebelumnya **v1.0.0**. [Keputusan QC-007](../WO-007/WO-007_FINAL_QC.md)
 
 ## Audit repositori
 
@@ -53,4 +53,4 @@ Package lokal `submission/BananaLens-Final/` menyediakan salinan Markdown, bukti
 | P1-09 | Kontingensi demo | PASS | [Bukti](BANANALENS_DEMO_SCRIPT.md) |
 | P1-10 | Submission package dan isi | PASS | [Bukti](WO-008_SUBMISSION_MANIFEST.md) |
 
-Final QC-008 menunggu review Project Manager dan persetujuan Project Owner. [Owner actions](WO-008_OWNER_ACTIONS.md)
+Project Owner kemudian menyetujui [Final QC-008](WO-008_FINAL_QC.md) melalui WO-008-FINAL. Review rubrik asli dan verifikasi billing akhir masih pending. [Owner actions](WO-008_OWNER_ACTIONS.md)
