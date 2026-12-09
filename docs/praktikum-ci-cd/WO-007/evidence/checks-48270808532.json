@@ -1,0 +1,15 @@
+{
+  "logPrivateDataCheck": "PASS",
+  "androidCleanup": true,
+  "windowsStartup": true,
+  "analyzerClean": true,
+  "testCounts": [
+    171,
+    1
+  ],
+  "nativeIsolateProbe": 2,
+  "platformsWithMetadata": [
+    "windows",
+    "android"
+  ]
+}

@@ -1,0 +1,18 @@
+[
+  {
+    "package": "baseline",
+    "companyName": "TEGARWK",
+    "productName": "BananaLens",
+    "fileVersion": "1.0.0.1",
+    "productVersion": "1.0.0.1",
+    "authenticode": "NotSigned"
+  },
+  {
+    "package": "candidate",
+    "companyName": "TEGARWK",
+    "productName": "BananaLens",
+    "fileVersion": "1.0.1.2",
+    "productVersion": "1.0.1.2",
+    "authenticode": "NotSigned"
+  }
+]
